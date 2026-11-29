@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modern Tile Studio — Prototype</title>
+
+  <!-- ================= CSS: DESIGN, COLORS & SCROLL ANIMATION ================= -->
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #0e0e10;
+      color: #f5f5f7;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* 1. HERO SECTION (Starting Screen) */
+    .hero {
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px 20px;
+      background: radial-gradient(circle at top, #1f1f24 0%, #0e0e10 75%);
+    }
+
+    .brand-tag {
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #a1a1aa;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: -1px;
+      max-width: 780px;
+      margin-bottom: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: #a1a1aa;
+      max-width: 520px;
+      margin-bottom: 32px;
+    }
+
+    .hero-btn {
+      padding: 14px 30px;
+      background: #ffffff;
+      color: #0e0e10;
+      text-decoration: none;
+      font-weight: 600;
+      border-radius: 999px;
+      transition: transform 0.25s ease;
+    }
+
+    .hero-btn:hover {
+      transform: scale(1.04);
+    }
+
+    /* 2. SHOWCASE SECTION (Ad-Style Cards) */
+    .showcase {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 60px 20px 100px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 28px;
+    }
+
+    .card {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.35s ease, border-color 0.35s ease;
+      /* Scroll Reveal Initial State */
+      opacity: 0;
+      transform: translateY(45px);
+    }
+
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out, border-color 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: #71717a;
+      transform: translateY(-6px);
+    }
+
+    .card-visual {
+      height: 220px;
+      display: flex;
+      align-items: flex-end;
+      padding: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.85);
+    }
+
+    /* Placeholder gradients (baad mein inki jagah real tile photos laga sakte hain) */
+    .bg-floor { background: linear-gradient(135deg, #2c3e50, #4ca1af); }
+    .bg-wall  { background: linear-gradient(135deg, #3a2c28, #8e6e53); }
+    .bg-bath  { background: linear-gradient(135deg, #1e293b, #475569); }
+    .bg-park  { background: linear-gradient(135deg, #27272a, #52525b); }
+
+    .card-body {
+      padding: 22px;
+    }
+
+    .card-body h3 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .card-body p {
+      color: #a1a1aa;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    .tap-hint {
+      font-size: 0.85rem;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    /* 3. POP-UP MODAL (Click karne par khulne wali detail window) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 22px;
+      max-width: 460px;
+      width: 100%;
+      padding: 28px;
+      position: relative;
+      animation: popIn 0.25s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      background: #27272a;
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-box h2 {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+
+    .modal-specs {
+      background: #121214;
+      padding: 14px;
+      border-radius: 12px;
+      margin: 16px 0;
+      font-size: 0.92rem;
+      color: #d4d4d8;
+    }
+
+    .modal-specs div {
+      margin-bottom: 6px;
+    }
+
+    .buy-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 14px;
+      background: #25D366;
+      color: #0e0e10;
+      font-weight: 700;
+      border-radius: 12px;
+      text-decoration: none;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HTML: STARTING SCREEN (HERO SECTION) ================= -->
+  <section class="hero">
+    <!-- YAHAN APNE BRAND KA NAAM BADLEIN -->
+    <div class="brand-tag">YOUR TILE BRAND • MORBI & BHIWANDI SOURCED</div>
+    <h1>Har Space Ke Liye Curated Surfaces.</h1>
+    <p>Modern floor, wall aur outdoor tiles — direct stockist network se aapke project tak.</p>
+    <a href="#collections" class="hero-btn">Collections Explore Karein</a>
+  </section>
+
+  <!-- ================= HTML: AD-STYLE TILE CARDS ================= -->
+  <section class="showcase" id="collections">
+
+    <!-- CARD 1 -->
+    <div class="card" onclick="openDetails('GVT & Vitrified Floor Tiles', '2x4 ft, 2x2 ft | High-Gloss & Satin Matte', 'Living rooms, showrooms aur modern offices ke liye scratch-resistant finish.')">
+      <div class="card-visual bg-floor">Floor Series</div>
+      <div class="card-body">
+        <h3>Vitrified Floor Tiles</h3>
+        <p>Bade spaces ke liye seamless aur mirror-finish designs.</p>
+        <span class="tap-hint">Details & Buy ke liye tap karein →</span>
+      </div>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="card" onclick="openDetails('Designer Wall & Elevation Tiles', '12x18 inch, 12x24 inch | 3D & Rustic Matte', 'Kitchen, feature walls aur exterior elevation ke liye weather-proof designs.')">
+      <div class="card-visual bg-wall">Wall Series</div>
+      <div class="card-body">
+        <h3>Designer Wall Tiles</h3>
+        <p>Deewaron ko naya character dene wale textures.</p>
+        <span class="tap-hint">Details & Buy ke liye tap karein →</span>
+      </div>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="card" onclick="openDetails('Anti-Skid Bathroom Tiles', '12x12 inch, 2x2 ft | Anti-Skid Matte', 'Wet areas ke liye high-grip safety aur modern stone look.')">
+      <div class="card-visual bg-bath">Bath Series</div>
+      <div class="card-body">
+        <h3>Bathroom & Wet Area</h3>
+        <p>Safety aur luxury finish ka perfect balance.</p>
+        <span class="tap-hint">Details & Buy ke liye tap karein →</span>
+      </div>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="card" onclick="openDetails('Heavy-Duty Parking Tiles', '16x16 inch, 2x2 ft | Full-Body Vitrified', 'Driveways, parking aur commercial loading areas ke liye extra mazbooti.')">
+      <div class="card-visual bg-park">Outdoor Series</div>
+      <div class="card-body">
+        <h3>Heavy-Duty Parking</h3>
+        <p>Bhari load aur har mausam ke liye built-to-last tiles.</p>
+        <span class="tap-hint">Details & Buy ke liye tap karein →</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= HTML: POP-UP BOX (MODAL) ================= -->
+  <div class="modal-overlay" id="detailModal" onclick="closeModal(event)">
+    <div class="modal-box">
+      <button class="close-btn" onclick="forceClose()">×</button>
+      <h2 id="modalTitle">Tile Category</h2>
+      <p id="modalDesc" style="color: #a1a1aa; font-size: 0.95rem;"></p>
+      <div class="modal-specs">
+        <div><strong>Sizes & Finish:</strong> <span id="modalSpecs"></span></div>
+        <div><strong>Supply:</strong> Retail & Bulk Stock Available</div>
+      </div>
+      <!-- YAHAN APNA WHATSAPP NUMBER DAALEIN (91 ke baad 10 digit) -->
+      <a id="whatsappLink" href="#" target="_blank" class="buy-btn">Buy / Rate Inquiry on WhatsApp</a>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT: SCROLL REVEAL & CLICK ACTION ================= -->
+  <script>
+    // 1. Scroll-Reveal Effect (Jaise hi card screen par aayega, smoothly dikhega)
+    const cards = document.querySelectorAll('.card');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    cards.forEach(card => observer.observe(card));
+
+    // 2. Card Click Par Pop-up Kholna
+    function openDetails(title, specs, desc) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalSpecs').innerText = specs;
+      document.getElementById('modalDesc').innerText = desc;
+
+      // Apna WhatsApp number yahan 91XXXXXXXXXX ki jagah likhein
+      const phone = "919999999999";
+      const message = encodeURIComponent("Hi, mujhe " + title + " ke designs aur rates janne hain.");
+      document.getElementById('whatsappLink').href = `https://wa.me/${phone}?text=${message}`;
+
+      document.getElementById('detailModal').classList.add('active');
+    }
+
+    function forceClose() {
+      document.getElementById('detailModal').classList.remove('active');
+    }
+
+    function closeModal(event) {
+      if (event.target.id === 'detailModal') {
+        forceClose();
+      }
+    }
+  </script>
+
+</body>
+</html>
