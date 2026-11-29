@@ -4,386 +4,75 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tile Product Catalog — Interactive Showcase</title>
-
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { background: #09090b; color: #f4f4f5; line-height: 1.45; touch-action: pan-y; position: relative; }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background-color: #09090b;
-      color: #f4f4f5;
-      line-height: 1.45;
-      touch-action: pan-y;
-      position: relative;
-    }
-
-    /* POINT 4: PARALLAX SLOW-MOVING BACKGROUND LAYER */
+    /* PARALLAX BACKGROUND */
     .parallax-bg {
-      position: fixed;
-      inset: -15% 0;
-      z-index: -1;
+      position: fixed; inset: -15% 0; z-index: -1; pointer-events: none; will-change: transform;
       background:
-        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.08), transparent 40%),
-        radial-gradient(circle at 80% 55%, rgba(251, 191, 36, 0.07), transparent 45%),
-        radial-gradient(circle at 40% 85%, rgba(168, 85, 247, 0.07), transparent 45%),
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.09), transparent 40%),
+        radial-gradient(circle at 80% 55%, rgba(251, 191, 36, 0.08), transparent 45%),
+        radial-gradient(circle at 40% 85%, rgba(168, 85, 247, 0.08), transparent 45%),
         #09090b;
-      will-change: transform;
-      pointer-events: none;
     }
 
-    /* HERO SECTION */
-    .hero {
-      min-height: 68vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 40px 20px 28px;
-    }
+    /* HERO */
+    .hero { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 36px 20px 24px; }
+    .brand-tag { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #a1a1aa; margin-bottom: 10px; }
+    .hero h1 { font-size: clamp(2rem, 5.5vw, 3.5rem); font-weight: 700; letter-spacing: -1px; max-width: 760px; margin-bottom: 12px; background: linear-gradient(180deg, #fff, #a1a1aa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: 1rem; color: #a1a1aa; max-width: 520px; margin-bottom: 26px; }
 
-    .brand-tag {
-      font-size: 11px;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: #a1a1aa;
-      margin-bottom: 12px;
-    }
+    /* BOUNCING ARROW (STOPS ON SCROLL) */
+    .scroll-arrow { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #fff; animation: bounceArrow 1.5s infinite ease-in-out; transition: opacity 0.3s; }
+    .scroll-arrow.stopped { animation: none; opacity: 0.45; }
+    .scroll-arrow span { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #a1a1aa; }
+    .arrow-circle { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #3f3f46; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    @keyframes bounceArrow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
 
-    .hero h1 {
-      font-size: clamp(2rem, 5.5vw, 3.6rem);
-      font-weight: 700;
-      letter-spacing: -1px;
-      max-width: 760px;
-      margin-bottom: 12px;
-      background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    /* GRID & COMPACT CARD */
+    .showcase { max-width: 1180px; margin: 0 auto; padding: 16px 16px 90px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .tile-card { min-height: 220px; background: rgba(20,20,24,0.92); border: 1px solid #27272a; border-radius: 20px; overflow: hidden; display: flex; transition: border-color 0.3s, box-shadow 0.3s; }
+    .tile-card.in-focus { border-color: #71717a; box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
 
-    .hero p {
-      font-size: 1rem;
-      color: #a1a1aa;
-      max-width: 520px;
-      margin-bottom: 30px;
-    }
+    /* 15% + 35% + 50% SPLIT */
+    .part-main-15 { width: 15%; background: #1c1c21; border-right: 1px solid #27272a; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .cat-num { font-size: 9px; letter-spacing: 1px; color: #a1a1aa; margin-bottom: 6px; }
+    .part-main-15 h2 { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 0.9rem; font-weight: 700; color: #fff; max-height: 170px; overflow: hidden; }
 
-    /* POINT 3: BOUNCING ARROW THAT STOPS ON SCROLL */
-    .scroll-arrow {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      text-decoration: none;
-      color: #ffffff;
-      cursor: pointer;
-      animation: bounceArrow 1.5s infinite ease-in-out;
-      transition: opacity 0.35s ease;
-    }
+    .part-sub-35 { width: 35%; background: #151519; border-right: 1px solid #27272a; padding: 12px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .sub-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #71717a; margin-bottom: 4px; }
+    .sub-list { font-size: 0.72rem; color: #e4e4e7; line-height: 1.35; max-height: 96px; overflow-y: auto; }
+    .finish-row { display: flex; flex-wrap: wrap; gap: 4px; }
+    .finish-pill { background: #222227; color: #a1a1aa; border: 1px solid #323238; padding: 3px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 600; cursor: pointer; }
+    .finish-pill.active { background: #fff; color: #09090b; border-color: #fff; }
 
-    .scroll-arrow.stopped {
-      animation: none;
-      opacity: 0.45;
-    }
+    .card-right-50 { width: 50%; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; background: linear-gradient(155deg, rgba(24,24,30,0.9), rgba(45,55,72,0.85)); transition: filter 0.25s; }
+    .card-right-50.glossy-mode { filter: contrast(1.08) saturate(1.18); }
+    .card-right-50.matte-mode { filter: contrast(0.95) saturate(0.85); }
+    .finish-badge { display: inline-block; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; padding: 3px 7px; border-radius: 5px; background: rgba(255,255,255,0.14); color: #fff; margin-bottom: 6px; }
+    .info-text { font-size: 0.78rem; color: #f4f4f5; line-height: 1.4; }
 
-    .scroll-arrow span {
-      font-size: 10px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #a1a1aa;
-    }
-
-    .arrow-circle {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: 1px solid #3f3f46;
-      background: rgba(255, 255, 255, 0.06);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-    }
-
-    @keyframes bounceArrow {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(10px); }
-    }
-
-    /* SHOWCASE GRID */
-    .showcase {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 20px 16px 100px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-      gap: 20px;
-    }
-
-    /* POINT 1: COMPACT HEIGHT CARD + SCROLL REVEAL */
-    .tile-card {
-      min-height: 225px; /* Compact height */
-      background: rgba(20, 20, 24, 0.92);
-      border: 1px solid #27272a;
-      border-radius: 20px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: row;
-      opacity: 0;
-      transform: translateY(30px);
-      transition: opacity 0.6s ease-out, transform 0.6s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .tile-card.reveal {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Active card in center focus */
-    .tile-card.in-focus {
-      border-color: #71717a;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    /* POINT 2: 15% MAIN CATEGORY + 35% SUB-CATEGORY & FINISH + 50% RIGHT INFO */
-    .part-main-15 {
-      width: 15%;
-      background: #1c1c21;
-      border-right: 1px solid #27272a;
-      padding: 10px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .cat-num {
-      font-size: 9px;
-      letter-spacing: 1px;
-      color: #a1a1aa;
-      margin-bottom: 6px;
-    }
-
-    .part-main-15 h2 {
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      font-size: 0.92rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      color: #ffffff;
-      max-height: 175px;
-      overflow: hidden;
-    }
-
-    .part-sub-35 {
-      width: 35%;
-      background: #151519;
-      border-right: 1px solid #27272a;
-      padding: 12px 11px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .sub-label {
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #71717a;
-      margin-bottom: 4px;
-    }
-
-    .sub-list {
-      font-size: 0.72rem;
-      color: #e4e4e7;
-      line-height: 1.35;
-      max-height: 98px;
-      overflow-y: auto;
-    }
-
-    .finish-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
-    .finish-pill {
-      background: #222227;
-      color: #a1a1aa;
-      border: 1px solid #323238;
-      padding: 3px 7px;
-      border-radius: 999px;
-      font-size: 0.66rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .finish-pill.active {
-      background: #ffffff;
-      color: #09090b;
-      border-color: #ffffff;
-    }
-
-    /* RIGHT 50% */
-    .card-right-50 {
-      width: 50%;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      background: linear-gradient(155deg, rgba(24,24,30,0.9), rgba(45,55,72,0.85));
-      transition: filter 0.25s ease;
-    }
-
-    .card-right-50.glossy-mode {
-      filter: contrast(1.08) saturate(1.18);
-    }
-
-    .card-right-50.matte-mode {
-      filter: contrast(0.95) saturate(0.85);
-    }
-
-    .finish-badge {
-      display: inline-block;
-      align-self: flex-start;
-      font-size: 0.65rem;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      padding: 3px 7px;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      margin-bottom: 6px;
-    }
-
-    .info-text {
-      font-size: 0.78rem;
-      color: #f4f4f5;
-      line-height: 1.4;
-    }
-
-    /* POINT 5: DETAILS & BUY BUTTON FILLS COLOR WHEN CARD IS IN CENTER FOCUS */
-    .open-btn {
-      margin-top: 10px;
-      padding: 8px 10px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 9px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      text-align: center;
-      color: #e4e4e7;
-      transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform 0.25s ease;
-    }
-
-    .tile-card.in-focus .open-btn {
-      background: #25D366;
-      color: #09090b;
-      border-color: #25D366;
-      font-weight: 700;
-      transform: scale(1.02);
-    }
+    /* CENTER FOCUS BUTTON COLOR FILL */
+    .open-btn { margin-top: 10px; padding: 8px 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16); border-radius: 9px; font-size: 0.74rem; font-weight: 600; text-align: center; color: #e4e4e7; transition: 0.35s ease; }
+    .tile-card.in-focus .open-btn { background: #25D366; color: #09090b; border-color: #25D366; font-weight: 700; transform: scale(1.02); }
 
     /* MODAL */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #16161a;
-      border: 1px solid #3f3f46;
-      border-radius: 22px;
-      max-width: 520px;
-      width: 100%;
-      max-height: 85vh;
-      overflow-y: auto;
-      padding: 24px;
-      position: relative;
-      animation: popIn 0.22s ease-out;
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.95); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .close-btn {
-      float: right;
-      background: #27272a;
-      border: none;
-      color: #fff;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 18px;
-      cursor: pointer;
-    }
-
-    .modal-box h2 {
-      font-size: 1.45rem;
-      margin-bottom: 12px;
-    }
-
-    .spec-row {
-      background: #101013;
-      border: 1px solid #27272a;
-      padding: 11px 13px;
-      border-radius: 11px;
-      margin-bottom: 9px;
-    }
-
-    .spec-sub {
-      font-weight: 600;
-      color: #ffffff;
-      font-size: 0.9rem;
-    }
-
-    .spec-app {
-      font-size: 0.82rem;
-      color: #a1a1aa;
-      margin-top: 2px;
-    }
-
-    .buy-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      padding: 13px;
-      background: #25D366;
-      color: #09090b;
-      font-weight: 700;
-      border-radius: 12px;
-      text-decoration: none;
-      margin-top: 14px;
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; justify-content: center; align-items: center; padding: 16px; z-index: 1000; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #16161a; border: 1px solid #3f3f46; border-radius: 22px; max-width: 520px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 24px; }
+    .close-btn { float: right; background: #27272a; border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+    .modal-box h2 { font-size: 1.45rem; margin-bottom: 12px; }
+    .spec-row { background: #101013; border: 1px solid #27272a; padding: 11px 13px; border-radius: 11px; margin-bottom: 9px; }
+    .spec-sub { font-weight: 600; color: #fff; font-size: 0.9rem; }
+    .spec-app { font-size: 0.82rem; color: #a1a1aa; margin-top: 2px; }
+    .buy-btn { display: block; width: 100%; text-align: center; padding: 13px; background: #25D366; color: #09090b; font-weight: 700; border-radius: 12px; text-decoration: none; margin-top: 14px; }
   </style>
 </head>
 <body>
 
-  <!-- PARALLAX BACKGROUND -->
   <div class="parallax-bg" id="parallaxBg"></div>
 
   <section class="hero">
@@ -396,253 +85,255 @@
     </a>
   </section>
 
-  <section class="showcase" id="catalog">
+  <section class="showcase" id="catalog"></section>
 
-    <!-- 1. CERAMIC TILES -->
-    <div class="tile-card" data-cat="0">
-      <div class="part-main-15">
-        <div class="cat-num">01</div>
-        <h2>Ceramic Tiles</h2>
-      </div>
-      <div class="part-sub-35">
-        <div>
-          <div class="sub-label">Sub-Categories</div>
-          <div class="sub-list">Wall (Glossy/Matt), Digital Wall, Highlighter, Floor, Anti-Skid, Elevation, Parking</div>
+  <div class="modal-overlay" id="categoryModal" onclick="if(event.target.id==='categoryModal') forceClose()">
+    <div class="modal-box">
+      <button class="close-btn" onclick="forceClose()">×</button>
+      <div class="cat-num" id="modalCatNum">CATEGORY</div>
+      <h2 id="modalTitle">Tile Category</h2>
+      <div id="modalList"></div>
+      <a id="whatsappLink" href="#" target="_blank" class="buy-btn">Buy / Inquiry on WhatsApp</a>
+    </div>
+  </div>
+
+  <script>
+    const categories = [
+      {
+        title: "Ceramic Tiles",
+        subs: "Wall (Glossy/Matt), Digital Wall, Highlighter, Floor, Anti-Skid, Elevation, Parking",
+        all: "Bathroom, Kitchen, Living Room Walls, Bedroom Floors, Balcony, Elevation & Parking.",
+        glossy: "Glossy Finish: Bright shine aur easy-clean surface — kitchen aur bathroom walls ke liye best.",
+        matte: "Matte / Anti-Skid Finish: Better grip aur low glare — wet areas, balcony aur parking ke liye ideal.",
+        items: [
+          ["Wall Tiles (Glossy, Matt)", "Bathroom, Kitchen, Living Room Walls"],
+          ["Digital Wall Tiles", "Bathroom, Kitchen Walls, Accent Walls"],
+          ["Highlighter / Decor Tiles", "Feature Walls, Kitchen Backsplash"],
+          ["Floor Tiles", "Bedroom, Living Room, Low-Traffic Floors"],
+          ["Anti-Skid Floor Tiles", "Bathroom, Balcony, Wet Areas"],
+          ["Elevation Tiles", "Exterior Walls, Building Front Elevation"],
+          ["Parking Tiles", "Parking Areas, Driveways"]
+        ]
+      },
+      {
+        title: "Vitrified Tiles",
+        subs: "PGVT, GVT (Matt/Glossy), Double Charge, Full Body, Soluble Salt/Nano, Outdoor, Wooden Plank",
+        all: "Living Rooms, Bedrooms, Showrooms, Shops, Hospitals, Offices, High-Traffic & Terraces.",
+        glossy: "Glossy / PGVT Finish: Mirror shine aur wide feel — living room aur showroom floors ke liye.",
+        matte: "Matte / GVT / Full-Body Finish: Heavy durability aur grip — commercial, offices aur terraces ke liye.",
+        items: [
+          ["PGVT (Polished Glazed Vitrified Tiles)", "Living Room, Bedroom, Showroom Floors"],
+          ["GVT (Glazed Vitrified Tiles – Matt & Glossy)", "Living Room, Bedroom, Kitchen, Walls"],
+          ["Double Charge Vitrified Tiles", "Commercial Areas, Shops, High-Traffic Floors"],
+          ["Full Body Vitrified Tiles", "Showrooms, Hospitals, Offices, Heavy-Traffic Areas"],
+          ["Soluble Salt / Nano Vitrified Tiles", "Living Room, Bedroom, Budget-Friendly Flooring"],
+          ["Parking / Outdoor Vitrified Tiles", "Parking, Driveways, Terraces, Balconies"],
+          ["Wooden Plank (GVT)", "Bedroom, Living Room, Wood-Look Flooring"]
+        ]
+      },
+      {
+        title: "Porcelain Tiles",
+        subs: "Polished Porcelain, Glazed Porcelain, Matt Porcelain, Full Body, Outdoor Porcelain",
+        all: "Showroom Floors, Kitchen, Bathroom, Balcony, Hospitals, Commercial & Garden Paths.",
+        glossy: "Polished / Glazed Porcelain: Dense low-porosity body ke saath rich shine.",
+        matte: "Matt / Outdoor Porcelain: Strong grip aur weather resistance — bath, balcony aur patio ke liye.",
+        items: [
+          ["Polished Porcelain", "Living Room, Bedroom, Showroom Floors"],
+          ["Glazed Porcelain", "Floors, Walls, Kitchen, Bathroom"],
+          ["Matt Porcelain", "Bathroom, Balcony, Less-Slippery Floors"],
+          ["Full Body Porcelain", "Commercial Areas, Hospitals, High-Traffic Areas"],
+          ["Outdoor Porcelain", "Terrace, Patio, Garden Paths"]
+        ]
+      },
+      {
+        title: "Outdoor Tiles",
+        subs: "Parking Tiles, Anti-Skid Tiles, Elevation Tiles, Cool Roof Tiles, Paver Tiles",
+        all: "Parking, Driveways, Poolside, Balcony, Front Elevation, Cool Roof & Garden Paths.",
+        glossy: "Glazed / Cool-Reflective Surface: Clean look aur stain resistance.",
+        matte: "Matte / Anti-Skid / Paver Finish: Heavy load aur grip — parking, driveways aur poolside ke liye.",
+        items: [
+          ["Parking Tiles", "Parking, Driveways"],
+          ["Anti-Skid Tiles", "Balcony, Terrace, Poolside"],
+          ["Elevation Tiles", "Front Elevation, Exterior Walls"],
+          ["Cool Roof Tiles", "Terrace, Rooftops (Heat Reduction)"],
+          ["Paver Tiles", "Garden Paths, Footpaths, Courtyards"]
+        ]
+      },
+      {
+        title: "Mosaic Tiles",
+        subs: "Glass Mosaic, Ceramic Mosaic, Stone Mosaic, Metallic Mosaic",
+        all: "Swimming Pools, Kitchen Backsplash, Bathrooms, Spas, Accent Walls & Bars.",
+        glossy: "Glossy Glass / Metallic Mosaic: Light reflection aur depth — pools aur backsplash ke liye.",
+        matte: "Matte Stone / Ceramic Mosaic: Natural texture — spas aur bathrooms ke liye.",
+        items: [
+          ["Glass Mosaic", "Swimming Pools, Bathrooms, Feature Walls"],
+          ["Ceramic Mosaic", "Kitchen Backsplash, Bathrooms"],
+          ["Stone Mosaic", "Accent Walls, Spas, Bathroom Floors"],
+          ["Metallic Mosaic", "Decorative Walls, Bars, Showrooms"]
+        ]
+      },
+      {
+        title: "Subway Tiles",
+        subs: "Glossy Subway, Matt Subway, Beveled Subway, Colored Subway",
+        all: "Kitchen Backsplash, Modern Bathroom Walls, Classic Interiors & Accent Areas.",
+        glossy: "Glossy / Beveled Subway: Crisp classic reflection — kitchen backsplash ke liye.",
+        matte: "Matte / Colored Subway: Subtle modern warmth — kitchens aur accent walls ke liye.",
+        items: [
+          ["Glossy Subway", "Kitchen Backsplash, Bathroom Walls"],
+          ["Matt Subway", "Modern Kitchens, Bathroom Walls"],
+          ["Beveled Subway", "Classic Interiors, Backsplash"],
+          ["Colored Subway", "Accent Walls, Feature Areas"]
+        ]
+      },
+      {
+        title: "Wooden Tiles",
+        subs: "Wooden Plank Porcelain, Wooden Plank Ceramic, Rustic Wood Look, Outdoor Wood Look",
+        all: "Living Room & Bedroom Floors, Cafes, Restaurants, Farmhouses, Balconies & Terraces.",
+        glossy: "Satin / Rich Wood Finish: Polished wood look bina termite ki chinta ke.",
+        matte: "Matte / Rustic Wood Look: Natural grain feel — bedrooms, cafes aur balconies ke liye.",
+        items: [
+          ["Wooden Plank Porcelain", "Living Room, Bedroom Floors"],
+          ["Wooden Plank Ceramic", "Walls, Light-Use Floors"],
+          ["Rustic Wood Look", "Cafes, Restaurants, Farmhouse Interiors"],
+          ["Outdoor Wood Look", "Balconies, Terraces"]
+        ]
+      },
+      {
+        title: "Large Format Tiles",
+        subs: "Large Format Porcelain, Slab Tiles, Polished Large Format, Matt Large Format",
+        all: "Premium Homes, Halls, Lobbies, Showrooms, Feature Walls & Kitchen Countertops.",
+        glossy: "Polished Large Format / Slabs: Minimal joints ke saath grand look — halls aur lobbies ke liye.",
+        matte: "Matte Large Format / Slabs: Calm architectural finish — modern spaces aur counters ke liye.",
+        items: [
+          ["Large Format Porcelain", "Living Rooms, Showrooms, Commercial Spaces"],
+          ["Slab Tiles", "Feature Walls, Kitchen Countertops, Premium Flooring"],
+          ["Polished Large Format", "Halls, Lobbies, Premium Homes"],
+          ["Matt Large Format", "Modern Interiors, Outdoor Areas"]
+        ]
+      },
+      {
+        title: "Decorative Tiles",
+        subs: "Highlighter / Border, Patterned / Printed, Cement Look, 3D / Textured, Murals / Panels",
+        all: "TV Unit Walls, Entrance Walls, Feature Walls, Industrial Interiors & Decorative Floors.",
+        glossy: "Glossy Highlighter / Murals: Eye-catching detail — focal walls ke liye.",
+        matte: "Matte Patterned / Cement / 3D: Tactile depth — accent walls aur studios ke liye.",
+        items: [
+          ["Highlighter / Border Tiles", "Feature Walls, Kitchens, Bathrooms"],
+          ["Patterned / Printed Tiles", "Accent Walls, Decorative Flooring"],
+          ["Cement Look Tiles", "Modern, Industrial Interiors"],
+          ["3D / Textured Tiles", "TV Unit Walls, Feature Walls"],
+          ["Murals / Panels", "Living Rooms, Entrance Walls"]
+        ]
+      }
+    ];
+
+    const catalogEl = document.getElementById("catalog");
+    const selectedFinish = Array(categories.length).fill("All");
+
+    // RENDER ALL 9 CARDS CLEANLY
+    catalogEl.innerHTML = categories.map((c, i) => `
+      <div class="tile-card" data-cat="${i}">
+        <div class="part-main-15">
+          <div class="cat-num">${String(i + 1).padStart(2, "0")}</div>
+          <h2>${c.title}</h2>
         </div>
-        <div>
-          <div class="sub-label">Finish</div>
-          <div class="finish-row">
-            <button type="button" class="finish-pill active" onclick="pickFinish(0, 'All', this)">All</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(0, 'Glossy', this)">Glossy</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(0, 'Matte', this)">Matte</button>
+        <div class="part-sub-35">
+          <div>
+            <div class="sub-label">Sub-Categories</div>
+            <div class="sub-list">${c.subs}</div>
+          </div>
+          <div>
+            <div class="sub-label">Finish</div>
+            <div class="finish-row">
+              ${["All", "Glossy", "Matte"].map(f => `<button type="button" class="finish-pill ${f === "All" ? "active" : ""}" onclick="pickFinish(${i}, '${f}', this)">${f}</button>`).join("")}
+            </div>
           </div>
         </div>
-      </div>
-      <div class="card-right-50" id="right-0" onclick="openModal(0)">
-        <div>
-          <span class="finish-badge" id="badge-0">Applications</span>
-          <p class="info-text" id="info-0">Bathroom, Kitchen, Living Room Walls, Bedroom Floors, Balcony, Elevation & Parking.</p>
-        </div>
-        <div class="open-btn">Details & Buy →</div>
-      </div>
-    </div>
-
-    <!-- 2. VITRIFIED TILES -->
-    <div class="tile-card" data-cat="1">
-      <div class="part-main-15">
-        <div class="cat-num">02</div>
-        <h2>Vitrified Tiles</h2>
-      </div>
-      <div class="part-sub-35">
-        <div>
-          <div class="sub-label">Sub-Categories</div>
-          <div class="sub-list">PGVT, GVT (Matt/Glossy), Double Charge, Full Body, Soluble Salt/Nano, Outdoor, Wooden Plank</div>
-        </div>
-        <div>
-          <div class="sub-label">Finish</div>
-          <div class="finish-row">
-            <button type="button" class="finish-pill active" onclick="pickFinish(1, 'All', this)">All</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(1, 'Glossy', this)">Glossy</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(1, 'Matte', this)">Matte</button>
+        <div class="card-right-50" id="right-${i}" onclick="openModal(${i})">
+          <div>
+            <span class="finish-badge" id="badge-${i}">Applications</span>
+            <p class="info-text" id="info-${i}">${c.all}</p>
           </div>
+          <div class="open-btn">Details & Buy →</div>
         </div>
       </div>
-      <div class="card-right-50" id="right-1" onclick="openModal(1)">
-        <div>
-          <span class="finish-badge" id="badge-1">Applications</span>
-          <p class="info-text" id="info-1">Living Rooms, Bedrooms, Showrooms, Shops, Hospitals, Offices, High-Traffic & Terraces.</p>
-        </div>
-        <div class="open-btn">Details & Buy →</div>
-      </div>
-    </div>
+    `).join("");
 
-    <!-- 3. PORCELAIN TILES -->
-    <div class="tile-card" data-cat="2">
-      <div class="part-main-15">
-        <div class="cat-num">03</div>
-        <h2>Porcelain Tiles</h2>
-      </div>
-      <div class="part-sub-35">
-        <div>
-          <div class="sub-label">Sub-Categories</div>
-          <div class="sub-list">Polished Porcelain, Glazed Porcelain, Matt Porcelain, Full Body, Outdoor Porcelain</div>
-        </div>
-        <div>
-          <div class="sub-label">Finish</div>
-          <div class="finish-row">
-            <button type="button" class="finish-pill active" onclick="pickFinish(2, 'All', this)">All</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(2, 'Glossy', this)">Glossy</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(2, 'Matte', this)">Matte</button>
-          </div>
-        </div>
-      </div>
-      <div class="card-right-50" id="right-2" onclick="openModal(2)">
-        <div>
-          <span class="finish-badge" id="badge-2">Applications</span>
-          <p class="info-text" id="info-2">Showroom Floors, Kitchen, Bathroom, Balcony, Hospitals, Commercial & Garden Paths.</p>
-        </div>
-        <div class="open-btn">Details & Buy →</div>
-      </div>
-    </div>
+    const allCards = document.querySelectorAll(".tile-card");
+    const heroArrow = document.getElementById("heroArrow");
+    const parallaxBg = document.getElementById("parallaxBg");
 
-    <!-- 4. OUTDOOR TILES -->
-    <div class="tile-card" data-cat="3">
-      <div class="part-main-15">
-        <div class="cat-num">04</div>
-        <h2>Outdoor Tiles</h2>
-      </div>
-      <div class="part-sub-35">
-        <div>
-          <div class="sub-label">Sub-Categories</div>
-          <div class="sub-list">Parking Tiles, Anti-Skid Tiles, Elevation Tiles, Cool Roof Tiles, Paver Tiles</div>
-        </div>
-        <div>
-          <div class="sub-label">Finish</div>
-          <div class="finish-row">
-            <button type="button" class="finish-pill active" onclick="pickFinish(3, 'All', this)">All</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(3, 'Glossy', this)">Glossy</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(3, 'Matte', this)">Matte</button>
-          </div>
-        </div>
-      </div>
-      <div class="card-right-50" id="right-3" onclick="openModal(3)">
-        <div>
-          <span class="finish-badge" id="badge-3">Applications</span>
-          <p class="info-text" id="info-3">Parking, Driveways, Poolside, Balcony, Front Elevation, Cool Roof & Garden Paths.</p>
-        </div>
-        <div class="open-btn">Details & Buy →</div>
-      </div>
-    </div>
+    function handleScrollEffects() {
+      const y = window.scrollY;
+      const center = window.innerHeight / 2;
 
-    <!-- 5. MOSAIC TILES -->
-    <div class="tile-card" data-cat="4">
-      <div class="part-main-15">
-        <div class="cat-num">05</div>
-        <h2>Mosaic Tiles</h2>
-      </div>
-      <div class="part-sub-35">
-        <div>
-          <div class="sub-label">Sub-Categories</div>
-          <div class="sub-list">Glass Mosaic, Ceramic Mosaic, Stone Mosaic, Metallic Mosaic</div>
-        </div>
-        <div>
-          <div class="sub-label">Finish</div>
-          <div class="finish-row">
-            <button type="button" class="finish-pill active" onclick="pickFinish(4, 'All', this)">All</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(4, 'Glossy', this)">Glossy</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(4, 'Matte', this)">Matte</button>
-          </div>
-        </div>
-      </div>
-      <div class="card-right-50" id="right-4" onclick="openModal(4)">
-        <div>
-          <span class="finish-badge" id="badge-4">Applications</span>
-          <p class="info-text" id="info-4">Swimming Pools, Kitchen Backsplash, Bathrooms, Spas, Accent Walls & Bars.</p>
-        </div>
-        <div class="open-btn">Details & Buy →</div>
-      </div>
-    </div>
+      parallaxBg.style.transform = `translateY(${y * -0.14}px)`;
+      heroArrow.classList.toggle("stopped", y > 40);
 
-    <!-- 6. SUBWAY TILES -->
-    <div class="tile-card" data-cat="5">
-      <div class="part-main-15">
-        <div class="cat-num">06</div>
-        <h2>Subway Tiles</h2>
-      </div>
-      <div class="part-sub-35">
-        <div>
-          <div class="sub-label">Sub-Categories</div>
-          <div class="sub-list">Glossy Subway, Matt Subway, Beveled Subway, Colored Subway</div>
-        </div>
-        <div>
-          <div class="sub-label">Finish</div>
-          <div class="finish-row">
-            <button type="button" class="finish-pill active" onclick="pickFinish(5, 'All', this)">All</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(5, 'Glossy', this)">Glossy</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(5, 'Matte', this)">Matte</button>
-          </div>
-        </div>
-      </div>
-      <div class="card-right-50" id="right-5" onclick="openModal(5)">
-        <div>
-          <span class="finish-badge" id="badge-5">Applications</span>
-          <p class="info-text" id="info-5">Kitchen Backsplash, Modern Bathroom Walls, Classic Interiors & Accent Areas.</p>
-        </div>
-        <div class="open-btn">Details & Buy →</div>
-      </div>
-    </div>
+      let closest = null;
+      let minDist = Infinity;
 
-    <!-- 7. WOODEN TILES -->
-    <div class="tile-card" data-cat="6">
-      <div class="part-main-15">
-        <div class="cat-num">07</div>
-        <h2>Wooden Tiles</h2>
-      </div>
-      <div class="part-sub-35">
-        <div>
-          <div class="sub-label">Sub-Categories</div>
-          <div class="sub-list">Wooden Plank Porcelain, Wooden Plank Ceramic, Rustic Wood Look, Outdoor Wood Look</div>
-        </div>
-        <div>
-          <div class="sub-label">Finish</div>
-          <div class="finish-row">
-            <button type="button" class="finish-pill active" onclick="pickFinish(6, 'All', this)">All</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(6, 'Glossy', this)">Glossy</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(6, 'Matte', this)">Matte</button>
-          </div>
-        </div>
-      </div>
-      <div class="card-right-50" id="right-6" onclick="openModal(6)">
-        <div>
-          <span class="finish-badge" id="badge-6">Applications</span>
-          <p class="info-text" id="info-6">Living Room & Bedroom Floors, Cafes, Restaurants, Farmhouses, Balconies & Terraces.</p>
-        </div>
-        <div class="open-btn">Details & Buy →</div>
-      </div>
-    </div>
+      allCards.forEach(card => {
+        const r = card.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight) {
+          const d = Math.abs(center - (r.top + r.height / 2));
+          if (d < minDist) { minDist = d; closest = card; }
+        }
+      });
 
-    <!-- 8. LARGE FORMAT TILES -->
-    <div class="tile-card" data-cat="7">
-      <div class="part-main-15">
-        <div class="cat-num">08</div>
-        <h2>Large Format</h2>
-      </div>
-      <div class="part-sub-35">
-        <div>
-          <div class="sub-label">Sub-Categories</div>
-          <div class="sub-list">Large Format Porcelain, Slab Tiles, Polished Large Format, Matt Large Format</div>
-        </div>
-        <div>
-          <div class="sub-label">Finish</div>
-          <div class="finish-row">
-            <button type="button" class="finish-pill active" onclick="pickFinish(7, 'All', this)">All</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(7, 'Glossy', this)">Glossy</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(7, 'Matte', this)">Matte</button>
-          </div>
-        </div>
-      </div>
-      <div class="card-right-50" id="right-7" onclick="openModal(7)">
-        <div>
-          <span class="finish-badge" id="badge-7">Applications</span>
-          <p class="info-text" id="info-7">Premium Homes, Halls, Lobbies, Showrooms, Feature Walls & Kitchen Countertops.</p>
-        </div>
-        <div class="open-btn">Details & Buy →</div>
-      </div>
-    </div>
+      allCards.forEach(card => card.classList.toggle("in-focus", card === closest && y > 60));
+    }
 
-    <!-- 9. DECORATIVE TILES -->
-    <div class="tile-card" data-cat="8">
-      <div class="part-main-15">
-        <div class="cat-num">09</div>
-        <h2>Decorative</h2>
-      </div>
-      <div class="part-sub-35">
-        <div>
-          <div class="sub-label">Sub-Categories</div>
-          <div class="sub-list">Highlighter / Border, Patterned / Printed, Cement Look, 3D / Textured, Murals / Panels</div>
+    window.addEventListener("scroll", handleScrollEffects, { passive: true });
+    window.addEventListener("load", handleScrollEffects);
+    handleScrollEffects();
+
+    function pickFinish(idx, finish, btn) {
+      selectedFinish[idx] = finish;
+      btn.parentElement.querySelectorAll(".finish-pill").forEach(el => el.classList.remove("active"));
+      btn.classList.add("active");
+
+      const badge = document.getElementById("badge-" + idx);
+      const info = document.getElementById("info-" + idx);
+      const right = document.getElementById("right-" + idx);
+      const d = categories[idx];
+
+      right.classList.remove("glossy-mode", "matte-mode");
+      if (finish === "Glossy") {
+        badge.innerText = "Glossy Finish";
+        info.innerText = d.glossy;
+        right.classList.add("glossy-mode");
+      } else if (finish === "Matte") {
+        badge.innerText = "Matte Finish";
+        info.innerText = d.matte;
+        right.classList.add("matte-mode");
+      } else {
+        badge.innerText = "Applications";
+        info.innerText = d.all;
+      }
+    }
+
+    function openModal(idx) {
+      const d = categories[idx];
+      const finish = selectedFinish[idx];
+      document.getElementById("modalCatNum").innerText = "FINISH: " + finish.toUpperCase();
+      document.getElementById("modalTitle").innerText = d.title;
+      document.getElementById("modalList").innerHTML = d.items.map(row => `
+        <div class="spec-row">
+          <div class="spec-sub">${row[0]}</div>
+          <div class="spec-app">Application: ${row[1]}</div>
         </div>
-        <div>
-          <div class="sub-label">Finish</div>
-          <div class="finish-row">
-            <button type="button" class="finish-pill active" onclick="pickFinish(8, 'All', this)">All</button>
-            <button type="button" class="fi
+      `).join("");
+
+      const phone = "919999999999";
+      const msg = encodeURIComponent(`Hi, mujhe ${d.title} (${finish}) ke catalog aur rates ki jankari chahiye.`);
+      document.getElementById("whatsappLink").href = `https://wa.me/${phone}?text=${msg}`;
+      document.getElementById("categoryModal").classList.add("active");
+    }
+
+    function forceClose() {
+      document.getElementById("categoryModal").classList.remove("active");
+    }
+  </script>
+</body>
+</html>
