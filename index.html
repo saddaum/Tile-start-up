@@ -13,16 +13,20 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       background-color: #0b0b0d;
       color: #f4f4f5;
       line-height: 1.5;
-      overflow-x: hidden;
+      touch-action: pan-y;
     }
 
     /* HERO SECTION */
     .hero {
-      min-height: 75vh;
+      min-height: 70vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -65,11 +69,6 @@
       text-decoration: none;
       font-weight: 600;
       border-radius: 999px;
-      transition: transform 0.25s ease;
-    }
-
-    .hero-btn:hover {
-      transform: scale(1.04);
     }
 
     /* SHOWCASE GRID */
@@ -78,34 +77,21 @@
       margin: 0 auto;
       padding: 36px 20px 100px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
       gap: 26px;
     }
 
     /* 50% LEFT / 50% RIGHT CARD */
     .tile-card {
-      min-height: 330px;
+      min-height: 320px;
       background: #141417;
       border: 1px solid #27272a;
       border-radius: 22px;
       overflow: hidden;
       display: flex;
-      flex-direction: row; /* 50% Left + 50% Right */
-      opacity: 0;
-      transform: translateY(45px);
-      transition: opacity 0.7s ease-out, transform 0.7s ease-out, border-color 0.3s ease;
+      flex-direction: row;
     }
 
-    .tile-card.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .tile-card:hover {
-      border-color: #71717a;
-    }
-
-    /* LEFT 50%: MAIN CATEGORY + SUB-CATEGORIES + GLOSSY/MATTE SCROLL BAR */
     .card-left {
       width: 50%;
       padding: 18px;
@@ -126,25 +112,10 @@
     }
 
     .card-left h2 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
       color: #ffffff;
       line-height: 1.2;
-    }
-
-    .sub-box {
-      max-height: 105px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .sub-box::-webkit-scrollbar {
-      width: 4px;
-    }
-
-    .sub-box::-webkit-scrollbar-thumb {
-      background: #3f3f46;
-      border-radius: 99px;
     }
 
     .sub-label {
@@ -155,45 +126,27 @@
       margin-bottom: 5px;
     }
 
-    .sub-item {
-      font-size: 0.8rem;
+    .sub-list {
+      font-size: 0.78rem;
       color: #e4e4e7;
-      padding: 4px 8px;
-      margin-bottom: 4px;
-      background: #222227;
-      border-radius: 7px;
-      border: 1px solid #2e2e34;
+      line-height: 1.4;
     }
 
-    /* SMOOTH HORIZONTAL FINISH SCROLL BAR (Glossy / Matte / All) */
-    .finish-scroll {
+    .finish-row {
       display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: thin;
-    }
-
-    .finish-scroll::-webkit-scrollbar {
-      height: 4px;
-    }
-
-    .finish-scroll::-webkit-scrollbar-thumb {
-      background: #52525b;
-      border-radius: 99px;
+      flex-wrap: wrap;
+      gap: 5px;
     }
 
     .finish-pill {
-      flex: 0 0 auto;
       background: #222227;
       color: #a1a1aa;
       border: 1px solid #323238;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
     .finish-pill.active {
@@ -202,7 +155,7 @@
       border-color: #ffffff;
     }
 
-    /* RIGHT 50%: INFORMATION + VISUAL/PHOTO AREA */
+    /* RIGHT 50% */
     .card-right {
       width: 50%;
       padding: 18px;
@@ -210,39 +163,17 @@
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      background-size: cover;
-      background-position: center;
-      transition: filter 0.3s ease;
-    }
-
-    /* Baad mein photo lagane ke liye background-image add karein */
-    .visual-1 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(44,62,80,0.88)); }
-    .visual-2 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(78,52,46,0.88)); }
-    .visual-3 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(38,50,56,0.88)); }
-    .visual-4 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(46,64,51,0.88)); }
-    .visual-5 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(30,58,95,0.88)); }
-    .visual-6 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(82,66,52,0.88)); }
-    .visual-7 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(93,64,55,0.88)); }
-    .visual-8 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(55,65,81,0.88)); }
-    .visual-9 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(76,47,74,0.88)); }
-
-    /* Glossy vs Matte visual feel */
-    .card-right.finish-glossy {
-      filter: contrast(1.08) saturate(1.18);
-    }
-
-    .card-right.finish-matte {
-      filter: contrast(0.95) saturate(0.85);
+      background: linear-gradient(160deg, rgba(24,24,30,0.92), rgba(45,55,72,0.88));
     }
 
     .finish-badge {
       display: inline-block;
       align-self: flex-start;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.8px;
       text-transform: uppercase;
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
@@ -266,12 +197,11 @@
       color: #ffffff;
     }
 
-    /* POP-UP MODAL */
+    /* MODAL */
     .modal-overlay {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.82);
-      backdrop-filter: blur(6px);
       display: none;
       justify-content: center;
       align-items: center;
@@ -287,23 +217,15 @@
       background: #16161a;
       border: 1px solid #3f3f46;
       border-radius: 22px;
-      max-width: 540px;
+      max-width: 520px;
       width: 100%;
-      max-height: 88vh;
+      max-height: 85vh;
       overflow-y: auto;
-      padding: 26px;
+      padding: 24px;
       position: relative;
-      animation: popIn 0.25s ease-out;
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.95); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
     }
 
     .close-btn {
-      position: sticky;
-      top: 0;
       float: right;
       background: #27272a;
       border: none;
@@ -316,68 +238,319 @@
     }
 
     .modal-box h2 {
-      font-size: 1.5rem;
-      margin-bottom: 14px;
+      font-size: 1.45rem;
+      margin-bottom: 12px;
     }
 
     .spec-row {
       background: #101013;
       border: 1px solid #27272a;
-      padding: 12px 14px;
-      border-radius: 12px;
-      margin-bottom: 10px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      margin-bottom: 9px;
     }
 
     .spec-sub {
       font-weight: 600;
       color: #ffffff;
-      font-size: 0.94rem;
-      margin-bottom: 3px;
+      font-size: 0.9rem;
     }
 
     .spec-app {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: #a1a1aa;
+      margin-top: 2px;
     }
 
     .buy-btn {
       display: block;
       width: 100%;
       text-align: center;
-      padding: 14px;
+      padding: 13px;
       background: #25D366;
       color: #0b0b0d;
       font-weight: 700;
       border-radius: 12px;
       text-decoration: none;
-      margin-top: 16px;
-    }
-
-    /* Chote mobile screen par bhi 50/50 readable rahe */
-    @media (max-width: 420px) {
-      .card-left, .card-right {
-        padding: 13px;
-      }
-      .card-left h2 {
-        font-size: 1.08rem;
-      }
+      margin-top: 14px;
     }
   </style>
 </head>
 <body>
 
-  <!-- HERO SECTION -->
   <section class="hero">
     <div class="brand-tag">CURATED TILE ARCHITECTURE • MORBI & BHIWANDI</div>
     <h1>Har Surface Ke Liye Complete Tile Range.</h1>
-    <p>Left side mein category, sub-category aur finish scroll chunein; right side mein application aur details dekhein.</p>
+    <p>Left side mein category, sub-category aur finish chunein; right side mein application aur details dekhein.</p>
     <a href="#catalog" class="hero-btn">Categories Dekhein</a>
   </section>
 
-  <!-- CARDS CONTAINER (JavaScript se 9 cards render honge) -->
-  <section class="showcase" id="catalog"></section>
+  <section class="showcase" id="catalog">
 
-  <!-- DETAIL & BUY POP-UP MODAL -->
+    <!-- 1. CERAMIC TILES -->
+    <div class="tile-card" data-cat="0">
+      <div class="card-left">
+        <div>
+          <div class="cat-num">01 / CERAMIC</div>
+          <h2>Ceramic Tiles</h2>
+        </div>
+        <div>
+          <div class="sub-label">Sub-Categories</div>
+          <div class="sub-list">Wall (Glossy/Matt), Digital Wall, Highlighter, Floor, Anti-Skid, Elevation, Parking</div>
+        </div>
+        <div>
+          <div class="sub-label">Finish</div>
+          <div class="finish-row">
+            <button type="button" class="finish-pill active" onclick="pickFinish(0, 'All', this)">All</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(0, 'Glossy', this)">Glossy</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(0, 'Matte', this)">Matte</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-right" onclick="openModal(0)">
+        <div>
+          <span class="finish-badge" id="badge-0">Applications</span>
+          <p class="info-text" id="info-0">Bathroom, Kitchen, Living Room Walls, Bedroom Floors, Balcony, Elevation & Parking.</p>
+        </div>
+        <div class="open-btn">Details & Buy →</div>
+      </div>
+    </div>
+
+    <!-- 2. VITRIFIED TILES -->
+    <div class="tile-card" data-cat="1">
+      <div class="card-left">
+        <div>
+          <div class="cat-num">02 / VITRIFIED</div>
+          <h2>Vitrified Tiles</h2>
+        </div>
+        <div>
+          <div class="sub-label">Sub-Categories</div>
+          <div class="sub-list">PGVT, GVT (Matt/Glossy), Double Charge, Full Body, Soluble Salt/Nano, Outdoor, Wooden Plank</div>
+        </div>
+        <div>
+          <div class="sub-label">Finish</div>
+          <div class="finish-row">
+            <button type="button" class="finish-pill active" onclick="pickFinish(1, 'All', this)">All</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(1, 'Glossy', this)">Glossy</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(1, 'Matte', this)">Matte</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-right" onclick="openModal(1)">
+        <div>
+          <span class="finish-badge" id="badge-1">Applications</span>
+          <p class="info-text" id="info-1">Living Rooms, Bedrooms, Showrooms, Shops, Hospitals, Offices, High-Traffic & Terraces.</p>
+        </div>
+        <div class="open-btn">Details & Buy →</div>
+      </div>
+    </div>
+
+    <!-- 3. PORCELAIN TILES -->
+    <div class="tile-card" data-cat="2">
+      <div class="card-left">
+        <div>
+          <div class="cat-num">03 / PORCELAIN</div>
+          <h2>Porcelain Tiles</h2>
+        </div>
+        <div>
+          <div class="sub-label">Sub-Categories</div>
+          <div class="sub-list">Polished Porcelain, Glazed Porcelain, Matt Porcelain, Full Body, Outdoor Porcelain</div>
+        </div>
+        <div>
+          <div class="sub-label">Finish</div>
+          <div class="finish-row">
+            <button type="button" class="finish-pill active" onclick="pickFinish(2, 'All', this)">All</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(2, 'Glossy', this)">Glossy</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(2, 'Matte', this)">Matte</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-right" onclick="openModal(2)">
+        <div>
+          <span class="finish-badge" id="badge-2">Applications</span>
+          <p class="info-text" id="info-2">Showroom Floors, Kitchen, Bathroom, Balcony, Hospitals, Commercial & Garden Paths.</p>
+        </div>
+        <div class="open-btn">Details & Buy →</div>
+      </div>
+    </div>
+
+    <!-- 4. OUTDOOR TILES -->
+    <div class="tile-card" data-cat="3">
+      <div class="card-left">
+        <div>
+          <div class="cat-num">04 / OUTDOOR</div>
+          <h2>Outdoor Tiles</h2>
+        </div>
+        <div>
+          <div class="sub-label">Sub-Categories</div>
+          <div class="sub-list">Parking Tiles, Anti-Skid Tiles, Elevation Tiles, Cool Roof Tiles, Paver Tiles</div>
+        </div>
+        <div>
+          <div class="sub-label">Finish</div>
+          <div class="finish-row">
+            <button type="button" class="finish-pill active" onclick="pickFinish(3, 'All', this)">All</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(3, 'Glossy', this)">Glossy</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(3, 'Matte', this)">Matte</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-right" onclick="openModal(3)">
+        <div>
+          <span class="finish-badge" id="badge-3">Applications</span>
+          <p class="info-text" id="info-3">Parking, Driveways, Poolside, Balcony, Front Elevation, Cool Roof & Garden Paths.</p>
+        </div>
+        <div class="open-btn">Details & Buy →</div>
+      </div>
+    </div>
+
+    <!-- 5. MOSAIC TILES -->
+    <div class="tile-card" data-cat="4">
+      <div class="card-left">
+        <div>
+          <div class="cat-num">05 / MOSAIC</div>
+          <h2>Mosaic Tiles</h2>
+        </div>
+        <div>
+          <div class="sub-label">Sub-Categories</div>
+          <div class="sub-list">Glass Mosaic, Ceramic Mosaic, Stone Mosaic, Metallic Mosaic</div>
+        </div>
+        <div>
+          <div class="sub-label">Finish</div>
+          <div class="finish-row">
+            <button type="button" class="finish-pill active" onclick="pickFinish(4, 'All', this)">All</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(4, 'Glossy', this)">Glossy</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(4, 'Matte', this)">Matte</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-right" onclick="openModal(4)">
+        <div>
+          <span class="finish-badge" id="badge-4">Applications</span>
+          <p class="info-text" id="info-4">Swimming Pools, Kitchen Backsplash, Bathrooms, Spas, Accent Walls & Bars.</p>
+        </div>
+        <div class="open-btn">Details & Buy →</div>
+      </div>
+    </div>
+
+    <!-- 6. SUBWAY TILES -->
+    <div class="tile-card" data-cat="5">
+      <div class="card-left">
+        <div>
+          <div class="cat-num">06 / SUBWAY</div>
+          <h2>Subway Tiles</h2>
+        </div>
+        <div>
+          <div class="sub-label">Sub-Categories</div>
+          <div class="sub-list">Glossy Subway, Matt Subway, Beveled Subway, Colored Subway</div>
+        </div>
+        <div>
+          <div class="sub-label">Finish</div>
+          <div class="finish-row">
+            <button type="button" class="finish-pill active" onclick="pickFinish(5, 'All', this)">All</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(5, 'Glossy', this)">Glossy</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(5, 'Matte', this)">Matte</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-right" onclick="openModal(5)">
+        <div>
+          <span class="finish-badge" id="badge-5">Applications</span>
+          <p class="info-text" id="info-5">Kitchen Backsplash, Modern Bathroom Walls, Classic Interiors & Accent Areas.</p>
+        </div>
+        <div class="open-btn">Details & Buy →</div>
+      </div>
+    </div>
+
+    <!-- 7. WOODEN TILES -->
+    <div class="tile-card" data-cat="6">
+      <div class="card-left">
+        <div>
+          <div class="cat-num">07 / WOODEN</div>
+          <h2>Wooden Tiles</h2>
+        </div>
+        <div>
+          <div class="sub-label">Sub-Categories</div>
+          <div class="sub-list">Wooden Plank Porcelain, Wooden Plank Ceramic, Rustic Wood Look, Outdoor Wood Look</div>
+        </div>
+        <div>
+          <div class="sub-label">Finish</div>
+          <div class="finish-row">
+            <button type="button" class="finish-pill active" onclick="pickFinish(6, 'All', this)">All</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(6, 'Glossy', this)">Glossy</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(6, 'Matte', this)">Matte</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-right" onclick="openModal(6)">
+        <div>
+          <span class="finish-badge" id="badge-6">Applications</span>
+          <p class="info-text" id="info-6">Living Room & Bedroom Floors, Cafes, Restaurants, Farmhouses, Balconies & Terraces.</p>
+        </div>
+        <div class="open-btn">Details & Buy →</div>
+      </div>
+    </div>
+
+    <!-- 8. LARGE FORMAT TILES -->
+    <div class="tile-card" data-cat="7">
+      <div class="card-left">
+        <div>
+          <div class="cat-num">08 / LARGE FORMAT</div>
+          <h2>Large Format Tiles</h2>
+        </div>
+        <div>
+          <div class="sub-label">Sub-Categories</div>
+          <div class="sub-list">Large Format Porcelain, Slab Tiles, Polished Large Format, Matt Large Format</div>
+        </div>
+        <div>
+          <div class="sub-label">Finish</div>
+          <div class="finish-row">
+            <button type="button" class="finish-pill active" onclick="pickFinish(7, 'All', this)">All</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(7, 'Glossy', this)">Glossy</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(7, 'Matte', this)">Matte</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-right" onclick="openModal(7)">
+        <div>
+          <span class="finish-badge" id="badge-7">Applications</span>
+          <p class="info-text" id="info-7">Premium Homes, Halls, Lobbies, Showrooms, Feature Walls & Kitchen Countertops.</p>
+        </div>
+        <div class="open-btn">Details & Buy →</div>
+      </div>
+    </div>
+
+    <!-- 9. DECORATIVE TILES -->
+    <div class="tile-card" data-cat="8">
+      <div class="card-left">
+        <div>
+          <div class="cat-num">09 / DECORATIVE</div>
+          <h2>Decorative Tiles</h2>
+        </div>
+        <div>
+          <div class="sub-label">Sub-Categories</div>
+          <div class="sub-list">Highlighter / Border, Patterned / Printed, Cement Look, 3D / Textured, Murals / Panels</div>
+        </div>
+        <div>
+          <div class="sub-label">Finish</div>
+          <div class="finish-row">
+            <button type="button" class="finish-pill active" onclick="pickFinish(8, 'All', this)">All</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(8, 'Glossy', this)">Glossy</button>
+            <button type="button" class="finish-pill" onclick="pickFinish(8, 'Matte', this)">Matte</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-right" onclick="openModal(8)">
+        <div>
+          <span class="finish-badge" id="badge-8">Applications</span>
+          <p class="info-text" id="info-8">TV Unit Walls, Entrance Walls, Feature Walls, Industrial Interiors & Decorative Floors.</p>
+        </div>
+        <div class="open-btn">Details & Buy →</div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- MODAL -->
   <div class="modal-overlay" id="categoryModal" onclick="closeModal(event)">
     <div class="modal-box">
       <button class="close-btn" onclick="forceClose()">×</button>
@@ -389,192 +562,38 @@
   </div>
 
   <script>
-    const tileData = [
+    const catalogDetails = [
       {
-        num: "01 / CERAMIC",
         title: "Ceramic Tiles",
-        visualClass: "visual-1",
-        allApp: "Bathroom, Kitchen, Living Room Walls, Bedroom Floors, Balcony, Elevation & Parking.",
-        glossyInfo: "Glossy Finish: Bright reflection aur easy-clean surface — kitchen aur bathroom walls ke liye best.",
-        matteInfo: "Matte / Anti-Skid Finish: Soft non-glare look aur better grip — wet areas, balcony aur parking ke liye ideal.",
+        all: "Bathroom, Kitchen, Living Room Walls, Bedroom Floors, Balcony, Elevation & Parking.",
+        glossy: "Glossy Finish: Bright shine aur easy-clean surface — kitchen aur bathroom walls ke liye best.",
+        matte: "Matte / Anti-Skid Finish: Better grip aur low glare — wet areas, balcony aur parking ke liye ideal.",
         items: [
-          { sub: "Wall Tiles (Glossy, Matt)", app: "Bathroom, Kitchen, Living Room Walls" },
-          { sub: "Digital Wall Tiles", app: "Bathroom, Kitchen Walls, Accent Walls" },
-          { sub: "Highlighter / Decor Tiles", app: "Feature Walls, Kitchen Backsplash" },
-          { sub: "Floor Tiles", app: "Bedroom, Living Room, Low-Traffic Floors" },
-          { sub: "Anti-Skid Floor Tiles", app: "Bathroom, Balcony, Wet Areas" },
-          { sub: "Elevation Tiles", app: "Exterior Walls, Building Front Elevation" },
-          { sub: "Parking Tiles", app: "Parking Areas, Driveways" }
+          ["Wall Tiles (Glossy, Matt)", "Bathroom, Kitchen, Living Room Walls"],
+          ["Digital Wall Tiles", "Bathroom, Kitchen Walls, Accent Walls"],
+          ["Highlighter / Decor Tiles", "Feature Walls, Kitchen Backsplash"],
+          ["Floor Tiles", "Bedroom, Living Room, Low-Traffic Floors"],
+          ["Anti-Skid Floor Tiles", "Bathroom, Balcony, Wet Areas"],
+          ["Elevation Tiles", "Exterior Walls, Building Front Elevation"],
+          ["Parking Tiles", "Parking Areas, Driveways"]
         ]
       },
       {
-        num: "02 / VITRIFIED",
         title: "Vitrified Tiles",
-        visualClass: "visual-2",
-        allApp: "Living Rooms, Bedrooms, Showrooms, Shops, Hospitals, Offices, High-Traffic & Terraces.",
-        glossyInfo: "Glossy / PGVT Finish: Mirror-like shine aur spacious feel — living room aur showroom floors ke liye.",
-        matteInfo: "Matte / GVT / Full-Body Finish: High durability aur low slip — commercial areas, offices aur outdoor spaces ke liye.",
+        all: "Living Rooms, Bedrooms, Showrooms, Shops, Hospitals, Offices, High-Traffic & Terraces.",
+        glossy: "Glossy / PGVT Finish: Mirror shine aur wide feel — living room aur showroom floors ke liye.",
+        matte: "Matte / GVT / Full-Body Finish: Heavy durability aur grip — commercial, offices aur terraces ke liye.",
         items: [
-          { sub: "PGVT (Polished Glazed Vitrified Tiles)", app: "Living Room, Bedroom, Showroom Floors" },
-          { sub: "GVT (Glazed Vitrified Tiles – Matt & Glossy)", app: "Living Room, Bedroom, Kitchen, Walls" },
-          { sub: "Double Charge Vitrified Tiles", app: "Commercial Areas, Shops, High-Traffic Floors" },
-          { sub: "Full Body Vitrified Tiles", app: "Showrooms, Hospitals, Offices, Heavy-Traffic Areas" },
-          { sub: "Soluble Salt / Nano Vitrified Tiles", app: "Living Room, Bedroom, Budget-Friendly Flooring" },
-          { sub: "Parking / Outdoor Vitrified Tiles", app: "Parking, Driveways, Terraces, Balconies" },
-          { sub: "Wooden Plank (GVT)", app: "Bedroom, Living Room, Wood-Look Flooring" }
+          ["PGVT (Polished Glazed Vitrified Tiles)", "Living Room, Bedroom, Showroom Floors"],
+          ["GVT (Glazed Vitrified Tiles – Matt & Glossy)", "Living Room, Bedroom, Kitchen, Walls"],
+          ["Double Charge Vitrified Tiles", "Commercial Areas, Shops, High-Traffic Floors"],
+          ["Full Body Vitrified Tiles", "Showrooms, Hospitals, Offices, Heavy-Traffic Areas"],
+          ["Soluble Salt / Nano Vitrified Tiles", "Living Room, Bedroom, Budget-Friendly Flooring"],
+          ["Parking / Outdoor Vitrified Tiles", "Parking, Driveways, Terraces, Balconies"],
+          ["Wooden Plank (GVT)", "Bedroom, Living Room, Wood-Look Flooring"]
         ]
       },
       {
-        num: "03 / PORCELAIN",
         title: "Porcelain Tiles",
-        visualClass: "visual-3",
-        allApp: "Showroom Floors, Kitchen, Bathroom, Balcony, Hospitals, Commercial & Garden Paths.",
-        glossyInfo: "Polished / Glazed Porcelain: Dense low-porosity body ke saath rich shine — luxury floors aur walls ke liye.",
-        matteInfo: "Matt / Outdoor Porcelain: Strong grip aur weather resistance — bathroom, balcony, terrace aur patio ke liye.",
-        items: [
-          { sub: "Polished Porcelain", app: "Living Room, Bedroom, Showroom Floors" },
-          { sub: "Glazed Porcelain", app: "Floors, Walls, Kitchen, Bathroom" },
-          { sub: "Matt Porcelain", app: "Bathroom, Balcony, Less-Slippery Floors" },
-          { sub: "Full Body Porcelain", app: "Commercial Areas, Hospitals, High-Traffic Areas" },
-          { sub: "Outdoor Porcelain", app: "Terrace, Patio, Garden Paths" }
-        ]
-      },
-      {
-        num: "04 / OUTDOOR",
-        title: "Outdoor Tiles",
-        visualClass: "visual-4",
-        allApp: "Parking, Driveways, Poolside, Balcony, Front Elevation, Cool Roof & Garden Paths.",
-        glossyInfo: "Glazed / Cool-Reflective Surface: Dhoop aur stain resistance ke saath clean outdoor look.",
-        matteInfo: "Matte / Anti-Skid / Paver Finish: Heavy load aur monsoon grip — parking, driveways aur poolside ke liye.",
-        items: [
-          { sub: "Parking Tiles", app: "Parking, Driveways" },
-          { sub: "Anti-Skid Tiles", app: "Balcony, Terrace, Poolside" },
-          { sub: "Elevation Tiles", app: "Front Elevation, Exterior Walls" },
-          { sub: "Cool Roof Tiles", app: "Terrace, Rooftops (Heat Reduction)" },
-          { sub: "Paver Tiles", app: "Garden Paths, Footpaths, Courtyards" }
-        ]
-      },
-      {
-        num: "05 / MOSAIC",
-        title: "Mosaic Tiles",
-        visualClass: "visual-5",
-        allApp: "Swimming Pools, Kitchen Backsplash, Bathrooms, Spas, Accent Walls & Bars.",
-        glossyInfo: "Glossy Glass / Metallic Mosaic: Light-catching depth — pools, backsplash aur feature walls ke liye.",
-        matteInfo: "Matte Stone / Ceramic Mosaic: Natural tactile texture — spas, bathrooms aur accent zones ke liye.",
-        items: [
-          { sub: "Glass Mosaic", app: "Swimming Pools, Bathrooms, Feature Walls" },
-          { sub: "Ceramic Mosaic", app: "Kitchen Backsplash, Bathrooms" },
-          { sub: "Stone Mosaic", app: "Accent Walls, Spas, Bathroom Floors" },
-          { sub: "Metallic Mosaic", app: "Decorative Walls, Bars, Showrooms" }
-        ]
-      },
-      {
-        num: "06 / SUBWAY",
-        title: "Subway Tiles",
-        visualClass: "visual-6",
-        allApp: "Kitchen Backsplash, Modern Bathroom Walls, Classic Interiors & Accent Areas.",
-        glossyInfo: "Glossy / Beveled Subway: Classic crisp reflection — kitchen backsplash aur bright walls ke liye.",
-        matteInfo: "Matte / Colored Subway: Subtle modern warmth — contemporary kitchens aur feature walls ke liye.",
-        items: [
-          { sub: "Glossy Subway", app: "Kitchen Backsplash, Bathroom Walls" },
-          { sub: "Matt Subway", app: "Modern Kitchens, Bathroom Walls" },
-          { sub: "Beveled Subway", app: "Classic Interiors, Backsplash" },
-          { sub: "Colored Subway", app: "Accent Walls, Feature Areas" }
-        ]
-      },
-      {
-        num: "07 / WOODEN",
-        title: "Wooden Tiles",
-        visualClass: "visual-7",
-        allApp: "Living Room & Bedroom Floors, Cafes, Restaurants, Farmhouses, Balconies & Terraces.",
-        glossyInfo: "Satin / Rich Wood Finish: Warm polished wood appearance bina termite aur warping ki chinta ke.",
-        matteInfo: "Matte / Rustic Wood Look: Natural timber grain feel — bedrooms, cafes aur outdoor balconies ke liye.",
-        items: [
-          { sub: "Wooden Plank Porcelain", app: "Living Room, Bedroom Floors" },
-          { sub: "Wooden Plank Ceramic", app: "Walls, Light-Use Floors" },
-          { sub: "Rustic Wood Look", app: "Cafes, Restaurants, Farmhouse Interiors" },
-          { sub: "Outdoor Wood Look", app: "Balconies, Terraces" }
-        ]
-      },
-      {
-        num: "08 / LARGE FORMAT",
-        title: "Large Format Tiles",
-        visualClass: "visual-8",
-        allApp: "Premium Homes, Halls, Lobbies, Showrooms, Feature Walls & Kitchen Countertops.",
-        glossyInfo: "Polished Large Format / Slabs: Minimal joints ke saath grand seamless look — halls aur lobbies ke liye.",
-        matteInfo: "Matte Large Format / Slabs: Architectural calm finish — modern interiors, walls aur counters ke liye.",
-        items: [
-          { sub: "Large Format Porcelain", app: "Living Rooms, Showrooms, Commercial Spaces" },
-          { sub: "Slab Tiles", app: "Feature Walls, Kitchen Countertops, Premium Flooring" },
-          { sub: "Polished Large Format", app: "Halls, Lobbies, Premium Homes" },
-          { sub: "Matt Large Format", app: "Modern Interiors, Outdoor Areas" }
-        ]
-      },
-      {
-        num: "09 / DECORATIVE",
-        title: "Decorative Tiles",
-        visualClass: "visual-9",
-        allApp: "TV Unit Walls, Entrance Walls, Feature Walls, Industrial Interiors & Decorative Floors.",
-        glossyInfo: "Glossy Highlighter / Murals: Eye-catching shine aur artwork detail — focal walls ke liye.",
-        matteInfo: "Matte Patterned / Cement / 3D: Tactile depth aur designer character — accent walls aur studios ke liye.",
-        items: [
-          { sub: "Highlighter / Border Tiles", app: "Feature Walls, Kitchens, Bathrooms" },
-          { sub: "Patterned / Printed Tiles", app: "Accent Walls, Decorative Flooring" },
-          { sub: "Cement Look Tiles", app: "Modern, Industrial Interiors" },
-          { sub: "3D / Textured Tiles", app: "TV Unit Walls, Feature Walls" },
-          { sub: "Murals / Panels", app: "Living Rooms, Entrance Walls" }
-        ]
-      }
-    ];
-
-    const catalogEl = document.getElementById('catalog');
-    const activeFinishes = tileData.map(() => 'All');
-
-    function renderCards() {
-      catalogEl.innerHTML = tileData.map((cat, idx) => {
-        const currentFinish = activeFinishes[idx];
-        const rightInfo =
-          currentFinish === 'Glossy' ? cat.glossyInfo :
-          currentFinish === 'Matte'  ? cat.matteInfo :
-          cat.allApp;
-
-        const rightLabel =
-          currentFinish === 'Glossy' ? 'Glossy Finish' :
-          currentFinish === 'Matte'  ? 'Matte Finish' :
-          'Applications';
-
-        const finishFilterClass =
-          currentFinish === 'Glossy' ? 'finish-glossy' :
-          currentFinish === 'Matte'  ? 'finish-matte' : '';
-
-        return `
-          <div class="tile-card visible">
-            <!-- LEFT 50%: MAIN CATEGORY + SUB-CATEGORIES + FINISH SCROLL -->
-            <div class="card-left">
-              <div>
-                <div class="cat-num">${cat.num}</div>
-                <h2>${cat.title}</h2>
-              </div>
-
-              <div>
-                <div class="sub-label">Sub-Categories</div>
-                <div class="sub-box">
-                  ${cat.items.map(i => `<div class="sub-item">${i.sub}</div>`).join('')}
-                </div>
-              </div>
-
-              <div>
-                <div class="sub-label">Finish Scroll</div>
-                <div class="finish-scroll">
-                  <button type="button" class="finish-pill ${currentFinish === 'All' ? 'active' : ''}" onclick="setFinish(${idx}, 'All')">All</button>
-                  <button type="button" class="finish-pill ${currentFinish === 'Glossy' ? 'active' : ''}" onclick="setFinish(${idx}, 'Glossy')">Glossy</button>
-                  <button type="button" class="finish-pill ${currentFinish === 'Matte' ? 'active' : ''}" onclick="setFinish(${idx}, 'Matte')">Matte</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- RIGHT 50%: INFORMATION + PHOTO/VISUAL AREA -->
-            <div class="card-right ${cat.visualClass} ${finishFilterClass}" onclick="openCategory(${idx})">
-              <div>
-                <span class="finish-badge">${rightLabel}</span>
-                
+        all: "Showroom Floors, Kitchen, Bathroom, Balcony, Hospitals, Commercial & Garden Paths.",
+        glossy: "Polished / Glazed Porcelain: Dense low-porosity 
