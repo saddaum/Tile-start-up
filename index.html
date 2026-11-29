@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modern Tile Studio — Prototype</title>
+  <title>Tile Product Catalog — 50/50 Split</title>
 
-  <!-- ================= CSS: DESIGN, COLORS & SCROLL ANIMATION ================= -->
   <style>
     * {
       margin: 0;
@@ -15,22 +14,22 @@
     }
 
     body {
-      background-color: #0e0e10;
-      color: #f5f5f7;
+      background-color: #0b0b0d;
+      color: #f4f4f5;
       line-height: 1.5;
       overflow-x: hidden;
     }
 
-    /* 1. HERO SECTION (Starting Screen) */
+    /* HERO SECTION */
     .hero {
-      min-height: 92vh;
+      min-height: 75vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
       padding: 40px 20px;
-      background: radial-gradient(circle at top, #1f1f24 0%, #0e0e10 75%);
+      background: radial-gradient(circle at top, #1e1e24 0%, #0b0b0d 75%);
     }
 
     .brand-tag {
@@ -38,31 +37,31 @@
       letter-spacing: 3px;
       text-transform: uppercase;
       color: #a1a1aa;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .hero h1 {
-      font-size: clamp(2.2rem, 6vw, 4.2rem);
+      font-size: clamp(2.1rem, 5.5vw, 3.8rem);
       font-weight: 700;
       letter-spacing: -1px;
       max-width: 780px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .hero p {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       color: #a1a1aa;
-      max-width: 520px;
-      margin-bottom: 32px;
+      max-width: 540px;
+      margin-bottom: 28px;
     }
 
     .hero-btn {
       padding: 14px 30px;
       background: #ffffff;
-      color: #0e0e10;
+      color: #0b0b0d;
       text-decoration: none;
       font-weight: 600;
       border-radius: 999px;
@@ -73,88 +72,210 @@
       transform: scale(1.04);
     }
 
-    /* 2. SHOWCASE SECTION (Ad-Style Cards) */
+    /* SHOWCASE GRID */
     .showcase {
-      max-width: 1100px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 60px 20px 100px;
+      padding: 36px 20px 100px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 26px;
     }
 
-    .card {
-      background: #18181b;
+    /* 50% LEFT / 50% RIGHT CARD */
+    .tile-card {
+      min-height: 330px;
+      background: #141417;
       border: 1px solid #27272a;
-      border-radius: 20px;
+      border-radius: 22px;
       overflow: hidden;
-      cursor: pointer;
-      transition: transform 0.35s ease, border-color 0.35s ease;
-      /* Scroll Reveal Initial State */
+      display: flex;
+      flex-direction: row; /* 50% Left + 50% Right */
       opacity: 0;
       transform: translateY(45px);
-    }
-
-    .card.visible {
-      opacity: 1;
-      transform: translateY(0);
       transition: opacity 0.7s ease-out, transform 0.7s ease-out, border-color 0.3s ease;
     }
 
-    .card:hover {
+    .tile-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tile-card:hover {
       border-color: #71717a;
-      transform: translateY(-6px);
     }
 
-    .card-visual {
-      height: 220px;
+    /* LEFT 50%: MAIN CATEGORY + SUB-CATEGORIES + GLOSSY/MATTE SCROLL BAR */
+    .card-left {
+      width: 50%;
+      padding: 18px;
+      background: #18181c;
+      border-right: 1px solid #27272a;
       display: flex;
-      align-items: flex-end;
-      padding: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.85);
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    /* Placeholder gradients (baad mein inki jagah real tile photos laga sakte hain) */
-    .bg-floor { background: linear-gradient(135deg, #2c3e50, #4ca1af); }
-    .bg-wall  { background: linear-gradient(135deg, #3a2c28, #8e6e53); }
-    .bg-bath  { background: linear-gradient(135deg, #1e293b, #475569); }
-    .bg-park  { background: linear-gradient(135deg, #27272a, #52525b); }
-
-    .card-body {
-      padding: 22px;
-    }
-
-    .card-body h3 {
-      font-size: 1.35rem;
-      margin-bottom: 6px;
-    }
-
-    .card-body p {
+    .cat-num {
+      font-size: 10px;
+      letter-spacing: 2px;
       color: #a1a1aa;
-      font-size: 0.95rem;
-      margin-bottom: 14px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
     }
 
-    .tap-hint {
-      font-size: 0.85rem;
+    .card-left h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
       color: #ffffff;
-      font-weight: 500;
+      line-height: 1.2;
     }
 
-    /* 3. POP-UP MODAL (Click karne par khulne wali detail window) */
+    .sub-box {
+      max-height: 105px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .sub-box::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .sub-box::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 99px;
+    }
+
+    .sub-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #71717a;
+      margin-bottom: 5px;
+    }
+
+    .sub-item {
+      font-size: 0.8rem;
+      color: #e4e4e7;
+      padding: 4px 8px;
+      margin-bottom: 4px;
+      background: #222227;
+      border-radius: 7px;
+      border: 1px solid #2e2e34;
+    }
+
+    /* SMOOTH HORIZONTAL FINISH SCROLL BAR (Glossy / Matte / All) */
+    .finish-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .finish-scroll::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .finish-scroll::-webkit-scrollbar-thumb {
+      background: #52525b;
+      border-radius: 99px;
+    }
+
+    .finish-pill {
+      flex: 0 0 auto;
+      background: #222227;
+      color: #a1a1aa;
+      border: 1px solid #323238;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .finish-pill.active {
+      background: #ffffff;
+      color: #0b0b0d;
+      border-color: #ffffff;
+    }
+
+    /* RIGHT 50%: INFORMATION + VISUAL/PHOTO AREA */
+    .card-right {
+      width: 50%;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      background-size: cover;
+      background-position: center;
+      transition: filter 0.3s ease;
+    }
+
+    /* Baad mein photo lagane ke liye background-image add karein */
+    .visual-1 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(44,62,80,0.88)); }
+    .visual-2 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(78,52,46,0.88)); }
+    .visual-3 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(38,50,56,0.88)); }
+    .visual-4 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(46,64,51,0.88)); }
+    .visual-5 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(30,58,95,0.88)); }
+    .visual-6 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(82,66,52,0.88)); }
+    .visual-7 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(93,64,55,0.88)); }
+    .visual-8 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(55,65,81,0.88)); }
+    .visual-9 { background: linear-gradient(160deg, rgba(20,20,24,0.86), rgba(76,47,74,0.88)); }
+
+    /* Glossy vs Matte visual feel */
+    .card-right.finish-glossy {
+      filter: contrast(1.08) saturate(1.18);
+    }
+
+    .card-right.finish-matte {
+      filter: contrast(0.95) saturate(0.85);
+    }
+
+    .finish-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .info-text {
+      font-size: 0.84rem;
+      color: #f4f4f5;
+      line-height: 1.45;
+    }
+
+    .open-btn {
+      margin-top: 12px;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    /* POP-UP MODAL */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       backdrop-filter: blur(6px);
       display: none;
       justify-content: center;
       align-items: center;
-      padding: 20px;
+      padding: 16px;
       z-index: 1000;
     }
 
@@ -163,25 +284,27 @@
     }
 
     .modal-box {
-      background: #18181b;
+      background: #16161a;
       border: 1px solid #3f3f46;
       border-radius: 22px;
-      max-width: 460px;
+      max-width: 540px;
       width: 100%;
-      padding: 28px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 26px;
       position: relative;
       animation: popIn 0.25s ease-out;
     }
 
     @keyframes popIn {
-      from { transform: scale(0.94); opacity: 0; }
+      from { transform: scale(0.95); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
 
     .close-btn {
-      position: absolute;
-      top: 18px;
-      right: 20px;
+      position: sticky;
+      top: 0;
+      float: right;
       background: #27272a;
       border: none;
       color: #fff;
@@ -193,21 +316,28 @@
     }
 
     .modal-box h2 {
-      font-size: 1.6rem;
+      font-size: 1.5rem;
+      margin-bottom: 14px;
+    }
+
+    .spec-row {
+      background: #101013;
+      border: 1px solid #27272a;
+      padding: 12px 14px;
+      border-radius: 12px;
       margin-bottom: 10px;
     }
 
-    .modal-specs {
-      background: #121214;
-      padding: 14px;
-      border-radius: 12px;
-      margin: 16px 0;
-      font-size: 0.92rem;
-      color: #d4d4d8;
+    .spec-sub {
+      font-weight: 600;
+      color: #ffffff;
+      font-size: 0.94rem;
+      margin-bottom: 3px;
     }
 
-    .modal-specs div {
-      margin-bottom: 6px;
+    .spec-app {
+      font-size: 0.85rem;
+      color: #a1a1aa;
     }
 
     .buy-btn {
@@ -216,123 +346,235 @@
       text-align: center;
       padding: 14px;
       background: #25D366;
-      color: #0e0e10;
+      color: #0b0b0d;
       font-weight: 700;
       border-radius: 12px;
       text-decoration: none;
-      margin-top: 10px;
+      margin-top: 16px;
+    }
+
+    /* Chote mobile screen par bhi 50/50 readable rahe */
+    @media (max-width: 420px) {
+      .card-left, .card-right {
+        padding: 13px;
+      }
+      .card-left h2 {
+        font-size: 1.08rem;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- ================= HTML: STARTING SCREEN (HERO SECTION) ================= -->
+  <!-- HERO SECTION -->
   <section class="hero">
-    <!-- YAHAN APNE BRAND KA NAAM BADLEIN -->
-    <div class="brand-tag">YOUR TILE BRAND • MORBI & BHIWANDI SOURCED</div>
-    <h1>Har Space Ke Liye Curated Surfaces.</h1>
-    <p>Modern floor, wall aur outdoor tiles — direct stockist network se aapke project tak.</p>
-    <a href="#collections" class="hero-btn">Collections Explore Karein</a>
+    <div class="brand-tag">CURATED TILE ARCHITECTURE • MORBI & BHIWANDI</div>
+    <h1>Har Surface Ke Liye Complete Tile Range.</h1>
+    <p>Left side mein category, sub-category aur finish scroll chunein; right side mein application aur details dekhein.</p>
+    <a href="#catalog" class="hero-btn">Categories Dekhein</a>
   </section>
 
-  <!-- ================= HTML: AD-STYLE TILE CARDS ================= -->
-  <section class="showcase" id="collections">
+  <!-- CARDS CONTAINER (JavaScript se 9 cards render honge) -->
+  <section class="showcase" id="catalog"></section>
 
-    <!-- CARD 1 -->
-    <div class="card" onclick="openDetails('GVT & Vitrified Floor Tiles', '2x4 ft, 2x2 ft | High-Gloss & Satin Matte', 'Living rooms, showrooms aur modern offices ke liye scratch-resistant finish.')">
-      <div class="card-visual bg-floor">Floor Series</div>
-      <div class="card-body">
-        <h3>Vitrified Floor Tiles</h3>
-        <p>Bade spaces ke liye seamless aur mirror-finish designs.</p>
-        <span class="tap-hint">Details & Buy ke liye tap karein →</span>
-      </div>
-    </div>
-
-    <!-- CARD 2 -->
-    <div class="card" onclick="openDetails('Designer Wall & Elevation Tiles', '12x18 inch, 12x24 inch | 3D & Rustic Matte', 'Kitchen, feature walls aur exterior elevation ke liye weather-proof designs.')">
-      <div class="card-visual bg-wall">Wall Series</div>
-      <div class="card-body">
-        <h3>Designer Wall Tiles</h3>
-        <p>Deewaron ko naya character dene wale textures.</p>
-        <span class="tap-hint">Details & Buy ke liye tap karein →</span>
-      </div>
-    </div>
-
-    <!-- CARD 3 -->
-    <div class="card" onclick="openDetails('Anti-Skid Bathroom Tiles', '12x12 inch, 2x2 ft | Anti-Skid Matte', 'Wet areas ke liye high-grip safety aur modern stone look.')">
-      <div class="card-visual bg-bath">Bath Series</div>
-      <div class="card-body">
-        <h3>Bathroom & Wet Area</h3>
-        <p>Safety aur luxury finish ka perfect balance.</p>
-        <span class="tap-hint">Details & Buy ke liye tap karein →</span>
-      </div>
-    </div>
-
-    <!-- CARD 4 -->
-    <div class="card" onclick="openDetails('Heavy-Duty Parking Tiles', '16x16 inch, 2x2 ft | Full-Body Vitrified', 'Driveways, parking aur commercial loading areas ke liye extra mazbooti.')">
-      <div class="card-visual bg-park">Outdoor Series</div>
-      <div class="card-body">
-        <h3>Heavy-Duty Parking</h3>
-        <p>Bhari load aur har mausam ke liye built-to-last tiles.</p>
-        <span class="tap-hint">Details & Buy ke liye tap karein →</span>
-      </div>
-    </div>
-
-  </section>
-
-  <!-- ================= HTML: POP-UP BOX (MODAL) ================= -->
-  <div class="modal-overlay" id="detailModal" onclick="closeModal(event)">
+  <!-- DETAIL & BUY POP-UP MODAL -->
+  <div class="modal-overlay" id="categoryModal" onclick="closeModal(event)">
     <div class="modal-box">
       <button class="close-btn" onclick="forceClose()">×</button>
+      <div class="cat-num" id="modalCatNum">CATEGORY</div>
       <h2 id="modalTitle">Tile Category</h2>
-      <p id="modalDesc" style="color: #a1a1aa; font-size: 0.95rem;"></p>
-      <div class="modal-specs">
-        <div><strong>Sizes & Finish:</strong> <span id="modalSpecs"></span></div>
-        <div><strong>Supply:</strong> Retail & Bulk Stock Available</div>
-      </div>
-      <!-- YAHAN APNA WHATSAPP NUMBER DAALEIN (91 ke baad 10 digit) -->
-      <a id="whatsappLink" href="#" target="_blank" class="buy-btn">Buy / Rate Inquiry on WhatsApp</a>
+      <div id="modalList"></div>
+      <a id="whatsappLink" href="#" target="_blank" class="buy-btn">Buy / Inquiry on WhatsApp</a>
     </div>
   </div>
 
-  <!-- ================= JAVASCRIPT: SCROLL REVEAL & CLICK ACTION ================= -->
   <script>
-    // 1. Scroll-Reveal Effect (Jaise hi card screen par aayega, smoothly dikhega)
-    const cards = document.querySelectorAll('.card');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
-    }, { threshold: 0.15 });
-
-    cards.forEach(card => observer.observe(card));
-
-    // 2. Card Click Par Pop-up Kholna
-    function openDetails(title, specs, desc) {
-      document.getElementById('modalTitle').innerText = title;
-      document.getElementById('modalSpecs').innerText = specs;
-      document.getElementById('modalDesc').innerText = desc;
-
-      // Apna WhatsApp number yahan 91XXXXXXXXXX ki jagah likhein
-      const phone = "919999999999";
-      const message = encodeURIComponent("Hi, mujhe " + title + " ke designs aur rates janne hain.");
-      document.getElementById('whatsappLink').href = `https://wa.me/${phone}?text=${message}`;
-
-      document.getElementById('detailModal').classList.add('active');
-    }
-
-    function forceClose() {
-      document.getElementById('detailModal').classList.remove('active');
-    }
-
-    function closeModal(event) {
-      if (event.target.id === 'detailModal') {
-        forceClose();
+    const tileData = [
+      {
+        num: "01 / CERAMIC",
+        title: "Ceramic Tiles",
+        visualClass: "visual-1",
+        allApp: "Bathroom, Kitchen, Living Room Walls, Bedroom Floors, Balcony, Elevation & Parking.",
+        glossyInfo: "Glossy Finish: Bright reflection aur easy-clean surface — kitchen aur bathroom walls ke liye best.",
+        matteInfo: "Matte / Anti-Skid Finish: Soft non-glare look aur better grip — wet areas, balcony aur parking ke liye ideal.",
+        items: [
+          { sub: "Wall Tiles (Glossy, Matt)", app: "Bathroom, Kitchen, Living Room Walls" },
+          { sub: "Digital Wall Tiles", app: "Bathroom, Kitchen Walls, Accent Walls" },
+          { sub: "Highlighter / Decor Tiles", app: "Feature Walls, Kitchen Backsplash" },
+          { sub: "Floor Tiles", app: "Bedroom, Living Room, Low-Traffic Floors" },
+          { sub: "Anti-Skid Floor Tiles", app: "Bathroom, Balcony, Wet Areas" },
+          { sub: "Elevation Tiles", app: "Exterior Walls, Building Front Elevation" },
+          { sub: "Parking Tiles", app: "Parking Areas, Driveways" }
+        ]
+      },
+      {
+        num: "02 / VITRIFIED",
+        title: "Vitrified Tiles",
+        visualClass: "visual-2",
+        allApp: "Living Rooms, Bedrooms, Showrooms, Shops, Hospitals, Offices, High-Traffic & Terraces.",
+        glossyInfo: "Glossy / PGVT Finish: Mirror-like shine aur spacious feel — living room aur showroom floors ke liye.",
+        matteInfo: "Matte / GVT / Full-Body Finish: High durability aur low slip — commercial areas, offices aur outdoor spaces ke liye.",
+        items: [
+          { sub: "PGVT (Polished Glazed Vitrified Tiles)", app: "Living Room, Bedroom, Showroom Floors" },
+          { sub: "GVT (Glazed Vitrified Tiles – Matt & Glossy)", app: "Living Room, Bedroom, Kitchen, Walls" },
+          { sub: "Double Charge Vitrified Tiles", app: "Commercial Areas, Shops, High-Traffic Floors" },
+          { sub: "Full Body Vitrified Tiles", app: "Showrooms, Hospitals, Offices, Heavy-Traffic Areas" },
+          { sub: "Soluble Salt / Nano Vitrified Tiles", app: "Living Room, Bedroom, Budget-Friendly Flooring" },
+          { sub: "Parking / Outdoor Vitrified Tiles", app: "Parking, Driveways, Terraces, Balconies" },
+          { sub: "Wooden Plank (GVT)", app: "Bedroom, Living Room, Wood-Look Flooring" }
+        ]
+      },
+      {
+        num: "03 / PORCELAIN",
+        title: "Porcelain Tiles",
+        visualClass: "visual-3",
+        allApp: "Showroom Floors, Kitchen, Bathroom, Balcony, Hospitals, Commercial & Garden Paths.",
+        glossyInfo: "Polished / Glazed Porcelain: Dense low-porosity body ke saath rich shine — luxury floors aur walls ke liye.",
+        matteInfo: "Matt / Outdoor Porcelain: Strong grip aur weather resistance — bathroom, balcony, terrace aur patio ke liye.",
+        items: [
+          { sub: "Polished Porcelain", app: "Living Room, Bedroom, Showroom Floors" },
+          { sub: "Glazed Porcelain", app: "Floors, Walls, Kitchen, Bathroom" },
+          { sub: "Matt Porcelain", app: "Bathroom, Balcony, Less-Slippery Floors" },
+          { sub: "Full Body Porcelain", app: "Commercial Areas, Hospitals, High-Traffic Areas" },
+          { sub: "Outdoor Porcelain", app: "Terrace, Patio, Garden Paths" }
+        ]
+      },
+      {
+        num: "04 / OUTDOOR",
+        title: "Outdoor Tiles",
+        visualClass: "visual-4",
+        allApp: "Parking, Driveways, Poolside, Balcony, Front Elevation, Cool Roof & Garden Paths.",
+        glossyInfo: "Glazed / Cool-Reflective Surface: Dhoop aur stain resistance ke saath clean outdoor look.",
+        matteInfo: "Matte / Anti-Skid / Paver Finish: Heavy load aur monsoon grip — parking, driveways aur poolside ke liye.",
+        items: [
+          { sub: "Parking Tiles", app: "Parking, Driveways" },
+          { sub: "Anti-Skid Tiles", app: "Balcony, Terrace, Poolside" },
+          { sub: "Elevation Tiles", app: "Front Elevation, Exterior Walls" },
+          { sub: "Cool Roof Tiles", app: "Terrace, Rooftops (Heat Reduction)" },
+          { sub: "Paver Tiles", app: "Garden Paths, Footpaths, Courtyards" }
+        ]
+      },
+      {
+        num: "05 / MOSAIC",
+        title: "Mosaic Tiles",
+        visualClass: "visual-5",
+        allApp: "Swimming Pools, Kitchen Backsplash, Bathrooms, Spas, Accent Walls & Bars.",
+        glossyInfo: "Glossy Glass / Metallic Mosaic: Light-catching depth — pools, backsplash aur feature walls ke liye.",
+        matteInfo: "Matte Stone / Ceramic Mosaic: Natural tactile texture — spas, bathrooms aur accent zones ke liye.",
+        items: [
+          { sub: "Glass Mosaic", app: "Swimming Pools, Bathrooms, Feature Walls" },
+          { sub: "Ceramic Mosaic", app: "Kitchen Backsplash, Bathrooms" },
+          { sub: "Stone Mosaic", app: "Accent Walls, Spas, Bathroom Floors" },
+          { sub: "Metallic Mosaic", app: "Decorative Walls, Bars, Showrooms" }
+        ]
+      },
+      {
+        num: "06 / SUBWAY",
+        title: "Subway Tiles",
+        visualClass: "visual-6",
+        allApp: "Kitchen Backsplash, Modern Bathroom Walls, Classic Interiors & Accent Areas.",
+        glossyInfo: "Glossy / Beveled Subway: Classic crisp reflection — kitchen backsplash aur bright walls ke liye.",
+        matteInfo: "Matte / Colored Subway: Subtle modern warmth — contemporary kitchens aur feature walls ke liye.",
+        items: [
+          { sub: "Glossy Subway", app: "Kitchen Backsplash, Bathroom Walls" },
+          { sub: "Matt Subway", app: "Modern Kitchens, Bathroom Walls" },
+          { sub: "Beveled Subway", app: "Classic Interiors, Backsplash" },
+          { sub: "Colored Subway", app: "Accent Walls, Feature Areas" }
+        ]
+      },
+      {
+        num: "07 / WOODEN",
+        title: "Wooden Tiles",
+        visualClass: "visual-7",
+        allApp: "Living Room & Bedroom Floors, Cafes, Restaurants, Farmhouses, Balconies & Terraces.",
+        glossyInfo: "Satin / Rich Wood Finish: Warm polished wood appearance bina termite aur warping ki chinta ke.",
+        matteInfo: "Matte / Rustic Wood Look: Natural timber grain feel — bedrooms, cafes aur outdoor balconies ke liye.",
+        items: [
+          { sub: "Wooden Plank Porcelain", app: "Living Room, Bedroom Floors" },
+          { sub: "Wooden Plank Ceramic", app: "Walls, Light-Use Floors" },
+          { sub: "Rustic Wood Look", app: "Cafes, Restaurants, Farmhouse Interiors" },
+          { sub: "Outdoor Wood Look", app: "Balconies, Terraces" }
+        ]
+      },
+      {
+        num: "08 / LARGE FORMAT",
+        title: "Large Format Tiles",
+        visualClass: "visual-8",
+        allApp: "Premium Homes, Halls, Lobbies, Showrooms, Feature Walls & Kitchen Countertops.",
+        glossyInfo: "Polished Large Format / Slabs: Minimal joints ke saath grand seamless look — halls aur lobbies ke liye.",
+        matteInfo: "Matte Large Format / Slabs: Architectural calm finish — modern interiors, walls aur counters ke liye.",
+        items: [
+          { sub: "Large Format Porcelain", app: "Living Rooms, Showrooms, Commercial Spaces" },
+          { sub: "Slab Tiles", app: "Feature Walls, Kitchen Countertops, Premium Flooring" },
+          { sub: "Polished Large Format", app: "Halls, Lobbies, Premium Homes" },
+          { sub: "Matt Large Format", app: "Modern Interiors, Outdoor Areas" }
+        ]
+      },
+      {
+        num: "09 / DECORATIVE",
+        title: "Decorative Tiles",
+        visualClass: "visual-9",
+        allApp: "TV Unit Walls, Entrance Walls, Feature Walls, Industrial Interiors & Decorative Floors.",
+        glossyInfo: "Glossy Highlighter / Murals: Eye-catching shine aur artwork detail — focal walls ke liye.",
+        matteInfo: "Matte Patterned / Cement / 3D: Tactile depth aur designer character — accent walls aur studios ke liye.",
+        items: [
+          { sub: "Highlighter / Border Tiles", app: "Feature Walls, Kitchens, Bathrooms" },
+          { sub: "Patterned / Printed Tiles", app: "Accent Walls, Decorative Flooring" },
+          { sub: "Cement Look Tiles", app: "Modern, Industrial Interiors" },
+          { sub: "3D / Textured Tiles", app: "TV Unit Walls, Feature Walls" },
+          { sub: "Murals / Panels", app: "Living Rooms, Entrance Walls" }
+        ]
       }
-    }
-  </script>
+    ];
 
-</body>
-</html>
+    const catalogEl = document.getElementById('catalog');
+    const activeFinishes = tileData.map(() => 'All');
+
+    function renderCards() {
+      catalogEl.innerHTML = tileData.map((cat, idx) => {
+        const currentFinish = activeFinishes[idx];
+        const rightInfo =
+          currentFinish === 'Glossy' ? cat.glossyInfo :
+          currentFinish === 'Matte'  ? cat.matteInfo :
+          cat.allApp;
+
+        const rightLabel =
+          currentFinish === 'Glossy' ? 'Glossy Finish' :
+          currentFinish === 'Matte'  ? 'Matte Finish' :
+          'Applications';
+
+        const finishFilterClass =
+          currentFinish === 'Glossy' ? 'finish-glossy' :
+          currentFinish === 'Matte'  ? 'finish-matte' : '';
+
+        return `
+          <div class="tile-card visible">
+            <!-- LEFT 50%: MAIN CATEGORY + SUB-CATEGORIES + FINISH SCROLL -->
+            <div class="card-left">
+              <div>
+                <div class="cat-num">${cat.num}</div>
+                <h2>${cat.title}</h2>
+              </div>
+
+              <div>
+                <div class="sub-label">Sub-Categories</div>
+                <div class="sub-box">
+                  ${cat.items.map(i => `<div class="sub-item">${i.sub}</div>`).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div class="sub-label">Finish Scroll</div>
+                <div class="finish-scroll">
+                  <button type="button" class="finish-pill ${currentFinish === 'All' ? 'active' : ''}" onclick="setFinish(${idx}, 'All')">All</button>
+                  <button type="button" class="finish-pill ${currentFinish === 'Glossy' ? 'active' : ''}" onclick="setFinish(${idx}, 'Glossy')">Glossy</button>
+                  <button type="button" class="finish-pill ${currentFinish === 'Matte' ? 'active' : ''}" onclick="setFinish(${idx}, 'Matte')">Matte</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT 50%: INFORMATION + PHOTO/VISUAL AREA -->
+            <div class="card-right ${cat.visualClass} ${finishFilterClass}" onclick="openCategory(${idx})">
+              <div>
+                <span class="finish-badge">${rightLabel}</span>
+                
