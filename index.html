@@ -4,9 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Tile Product Catalog — Morbi & Bhiwandi</title>
-<meta name="description" content="Har surface ke liye complete tile range. Category, finish aur application chunein aur WhatsApp par inquiry karein." />
+<meta name="description" content="Har surface ke liye complete tile range. Category aur finish chunein aur WhatsApp par enquiry karein." />
 <meta property="og:title" content="Tile Product Catalog — Morbi & Bhiwandi" />
-<meta property="og:description" content="Har surface ke liye complete tile range. WhatsApp par seedha inquiry." />
+<meta property="og:description" content="Har surface ke liye complete tile range. WhatsApp par seedha enquiry." />
 <meta property="og:type" content="website" />
 <style>
 * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
@@ -14,7 +14,7 @@ html { scroll-behavior:smooth; overflow-x:clip; }
 body { background:#09090b; color:#f4f4f5; line-height:1.45; touch-action:pan-y; overflow-x:clip; position:relative; }
 body.lock { overflow:hidden; }
 
-/* PARALLAX: 3 layers, alag-alag speed */
+/* PARALLAX: 3 layers */
 .px { position:fixed; inset:-30% 0; z-index:-1; pointer-events:none; will-change:transform; }
 .px-glow { background:radial-gradient(circle at 20% 20%,rgba(56,189,248,.13),transparent 40%),radial-gradient(circle at 80% 55%,rgba(251,191,36,.11),transparent 45%),radial-gradient(circle at 40% 85%,rgba(168,85,247,.11),transparent 45%),#09090b; }
 .px-grid { opacity:.06; background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 72px),repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 72px); }
@@ -32,11 +32,12 @@ body.lock { overflow:hidden; }
 @keyframes bounceArrow { 0%,100%{transform:translateY(0)} 50%{transform:translateY(10px)} }
 
 .showcase { max-width:1180px; margin:0 auto; padding:24px 12px 90px; display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+.msg { grid-column:1/-1; text-align:center; color:#a1a1aa; padding:40px 10px; }
 
-/* BENTO CARD */
+/* BENTO CARD: naam upar | left photo, right applications + price | neeche rectangle button */
 .tile-card { background:rgba(20,20,24,.92); border:1px solid #27272a; border-radius:20px; padding:6px; display:grid; gap:6px;
-  grid-template-columns:5fr 3fr 2fr; grid-template-rows:auto 1fr auto;
-  grid-template-areas:"name name name" "subs apps apps" "subs fin buy";
+  grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr auto;
+  grid-template-areas:"name name" "photo apps" "buy buy";
   opacity:0; transform:translateX(90px);
   transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s; }
 .tile-card.show { opacity:1; transform:none; }
@@ -47,25 +48,22 @@ body.lock { overflow:hidden; }
 .b-name .cat-num { font-size:11px; letter-spacing:1px; color:#a1a1aa; }
 .b-name h2 { font-size:1.15rem; font-weight:700; color:#fff; }
 
-.b-subs { grid-area:subs; background:#151519; }
-.sub-label { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:#71717a; margin-bottom:8px; }
-.sub-list { display:flex; flex-wrap:wrap; gap:6px; }
-.sub-chip { font-size:.74rem; color:#e4e4e7; background:#202026; border:1px solid #33333b; border-radius:8px; padding:5px 8px; line-height:1.25; }
+.b-photo { grid-area:photo; padding:0; overflow:hidden; min-height:170px; position:relative; background:#151519; }
+.b-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.ph { position:absolute; inset:0; }
+.ph0 { background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.1) 39px 40px),repeating-linear-gradient(90deg,#3a3a42 0 39px,rgba(255,255,255,.1) 39px 40px); }
+.ph1 { background:linear-gradient(115deg,#34343c 0 30%,#26262c 45%,#3b3b44 60%,#202026 80%,#33333b); }
+.ph2 { background:conic-gradient(#2c2c33 25%,#3a3a43 0 50%,#2c2c33 0 75%,#3a3a43 0) 0 0/36px 36px; }
 
-.b-apps { grid-area:apps; cursor:pointer; background:linear-gradient(155deg,rgba(24,24,30,.9),rgba(45,55,72,.85)); transition:filter .25s; }
-.b-apps.glossy-mode { filter:contrast(1.08) saturate(1.18); }
-.b-apps.matte-mode { filter:contrast(.95) saturate(.85); }
-.finish-badge { display:inline-block; font-size:.65rem; font-weight:700; letter-spacing:.7px; text-transform:uppercase; padding:3px 7px; border-radius:5px; background:rgba(255,255,255,.14); margin-bottom:6px; }
+.b-apps { grid-area:apps; cursor:pointer; background:linear-gradient(155deg,rgba(24,24,30,.9),rgba(45,55,72,.85)); display:flex; flex-direction:column; gap:10px; }
+.finish-badge { align-self:flex-start; font-size:.65rem; font-weight:700; letter-spacing:.7px; text-transform:uppercase; padding:3px 7px; border-radius:5px; background:rgba(255,255,255,.14); }
 .info-text { font-size:.82rem; line-height:1.45; }
-.swap { animation:swapIn .35s ease; }
-@keyframes swapIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+.price { margin-top:auto; border-top:1px solid rgba(255,255,255,.12); padding-top:8px; }
+.price b { display:block; font-size:1.05rem; color:#fbbf24; }
+.price small { font-size:.66rem; color:#a1a1aa; }
 
-.b-fin { grid-area:fin; background:#1c1c21; display:flex; flex-direction:column; gap:6px; justify-content:center; padding:8px; }
-.finish-pill { background:#222227; color:#a1a1aa; border:1px solid #323238; padding:7px 4px; border-radius:999px; font-size:.72rem; font-weight:600; cursor:pointer; transition:.25s; }
-.finish-pill.active { background:#fff; color:#09090b; border-color:#fff; }
-
-.b-buy { grid-area:buy; display:flex; align-items:center; justify-content:center; text-align:center; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16); font-size:.78rem; font-weight:600; color:#e4e4e7; cursor:pointer; transition:.35s ease; padding:8px; }
-.tile-card.in-focus .b-buy { background:#25D366; color:#09090b; border-color:#25D366; font-weight:700; transform:scale(1.03); }
+.b-buy { grid-area:buy; border-radius:10px; padding:13px; text-align:center; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16); font-size:.9rem; font-weight:600; color:#e4e4e7; cursor:pointer; transition:.35s ease; }
+.tile-card.in-focus .b-buy { background:#25D366; color:#09090b; border-color:#25D366; font-weight:700; }
 
 /* MODAL */
 .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.82); display:flex; justify-content:center; align-items:center; padding:16px; z-index:1000; opacity:0; visibility:hidden; transition:opacity .25s,visibility .25s; }
@@ -75,16 +73,20 @@ body.lock { overflow:hidden; }
 .close-btn { float:right; background:#27272a; border:none; color:#fff; width:32px; height:32px; border-radius:50%; font-size:18px; cursor:pointer; }
 .cat-num { font-size:10px; letter-spacing:1px; color:#a1a1aa; }
 .modal-box h2 { font-size:1.45rem; margin-bottom:12px; }
+.m-fin { display:flex; gap:8px; margin-bottom:10px; }
+.finish-pill { flex:1; background:#222227; color:#a1a1aa; border:1px solid #323238; padding:9px; border-radius:10px; font-size:.85rem; font-weight:600; cursor:pointer; transition:.25s; }
+.finish-pill.active { background:#fff; color:#09090b; border-color:#fff; }
+.m-note { font-size:.8rem; color:#a1a1aa; margin-bottom:12px; min-height:1.2em; }
 .spec-row { background:#101013; border:1px solid #27272a; padding:11px 13px; border-radius:11px; margin-bottom:9px; }
 .modal-overlay.active .spec-row { animation:rowIn .4s ease both; }
 @keyframes rowIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
 .spec-sub { font-weight:600; font-size:.9rem; }
 .spec-app { font-size:.82rem; color:#a1a1aa; margin-top:2px; }
-.buy-btn { display:block; width:100%; text-align:center; padding:13px; background:#25D366; color:#09090b; font-weight:700; border-radius:12px; text-decoration:none; margin-top:14px; }
+.buy-btn { display:block; width:100%; text-align:center; padding:13px; background:#25D366; color:#09090b; font-weight:700; border-radius:10px; text-decoration:none; margin-top:14px; }
 
 @media (prefers-reduced-motion:reduce) {
   .tile-card { opacity:1; transform:none; transition:none; }
-  .scroll-arrow,.swap,.modal-overlay.active .spec-row { animation:none; }
+  .scroll-arrow,.modal-overlay.active .spec-row { animation:none; }
   .modal-box,.modal-overlay { transition:none; }
 }
 </style>
@@ -104,171 +106,278 @@ body.lock { overflow:hidden; }
 <section class="hero">
   <div class="brand-tag">CURATED TILE ARCHITECTURE • MORBI & BHIWANDI</div>
   <h1>Har Surface Ke Liye Complete Tile Range.</h1>
-  <p>Category, sub-category aur finish chunein — har application ke liye seedhi jankari.</p>
+  <p>Category aur finish chunein — har application ke liye seedhi jankari.</p>
   <a href="#catalog" class="scroll-arrow" id="heroArrow">
     <span>Scroll</span>
     <div class="arrow-circle">↓</div>
   </a>
 </section>
 
-<section class="showcase" id="catalog"></section>
+<section class="showcase" id="catalog"><p class="msg">Loading…</p></section>
 
 <div class="modal-overlay" id="categoryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target.id==='categoryModal') forceClose()">
   <div class="modal-box">
     <button class="close-btn" onclick="forceClose()" aria-label="Close">×</button>
-    <div class="cat-num" id="modalCatNum">CATEGORY</div>
+    <div class="cat-num">CATEGORY</div>
     <h2 id="modalTitle">Tile Category</h2>
+    <div class="m-fin">
+      <button type="button" class="finish-pill" data-f="Glossy">Glossy</button>
+      <button type="button" class="finish-pill" data-f="Matte">Matte</button>
+    </div>
+    <div class="m-note" id="modalNote"></div>
     <div id="modalList"></div>
-    <a id="whatsappLink" href="#" target="_blank" rel="noopener" class="buy-btn">Buy / Inquiry on WhatsApp</a>
+    <a id="whatsappLink" href="#" target="_blank" rel="noopener" class="buy-btn">Enquiry on WhatsApp</a>
   </div>
 </div>
 
+<script type="text/plain" id="embeddedData">
+// ================== TILE CATALOG DATA ==================
+// Is file ko GitHub par edit karke "Commit changes" dabao, site apne aap update ho jaayegi.
+// Code (new.html / index.html) mein kuch badalne ki zaroorat nahi.
+//
+// Niyam:
+//  - "//" se shuru hone wali line ignore hoti hai.
+//  - Nayi category: "# Category Name"
+//  - Photo:  Image: ceramic.jpg   (photo GitHub par isi folder mein upload karo)
+//  - Price:  Price: 28-55         (per sq ft, rupaye mein; khaali chhodo to card par nahi dikhega)
+//  - Tile line:  Tile Naam | Application | Glossy   (teesra hissa Glossy ya Matte, optional)
+//  - Finish na likho to tile Glossy aur Matte dono mein dikhegi.
+
+Phone: 919999999999
+
+# Ceramic Tiles
+Image:
+Price:
+Applications: Bathroom, Kitchen, Living Room Walls, Bedroom Floors, Balcony, Elevation & Parking.
+Glossy: Glossy Finish: Bright shine aur easy-clean surface — kitchen aur bathroom walls ke liye best.
+Matte: Matte / Anti-Skid Finish: Better grip aur low glare — wet areas, balcony aur parking ke liye ideal.
+Glossy Tiles | Bathroom, Kitchen, Living Room Walls | Glossy
+Matte Tiles | Bathroom, Kitchen, Living Room Walls | Matte
+Digital Wall Tiles | Bathroom, Kitchen Walls, Accent Walls | Glossy
+Highlighter / Decor Tiles | Feature Walls, Kitchen Backsplash | Glossy
+Floor Tiles | Bedroom, Living Room, Low-Traffic Floors | Matte
+Anti-Skid Floor Tiles | Bathroom, Balcony, Wet Areas | Matte
+Elevation Tiles | Exterior Walls, Building Front Elevation | Matte
+Parking Tiles | Parking Areas, Driveways | Matte
+
+# Vitrified Tiles
+Image:
+Price:
+Applications: Living Rooms, Bedrooms, Showrooms, Shops, Hospitals, Offices, High-Traffic & Terraces.
+Glossy: Glossy / PGVT Finish: Mirror shine aur wide feel — living room aur showroom floors ke liye.
+Matte: Matte / GVT / Full-Body Finish: Heavy durability aur grip — commercial, offices aur terraces ke liye.
+PGVT (Polished Glazed Vitrified Tiles) | Living Room, Bedroom, Showroom Floors | Glossy
+GVT Glossy (Glazed Vitrified Tiles) | Living Room, Bedroom, Kitchen, Walls | Glossy
+GVT Matte (Glazed Vitrified Tiles) | Living Room, Bedroom, Kitchen, Walls | Matte
+Double Charge Vitrified Tiles | Commercial Areas, Shops, High-Traffic Floors | Glossy
+Full Body Vitrified Tiles | Showrooms, Hospitals, Offices, Heavy-Traffic Areas | Matte
+Soluble Salt / Nano Vitrified Tiles | Living Room, Bedroom, Budget-Friendly Flooring | Glossy
+Parking / Outdoor Vitrified Tiles | Parking, Driveways, Terraces, Balconies | Matte
+Wooden Plank (GVT) | Bedroom, Living Room, Wood-Look Flooring | Matte
+
+# Porcelain Tiles
+Image:
+Price:
+Applications: Showroom Floors, Kitchen, Bathroom, Balcony, Hospitals, Commercial & Garden Paths.
+Glossy: Polished / Glazed Porcelain: Dense low-porosity body ke saath rich shine.
+Matte: Matt / Outdoor Porcelain: Strong grip aur weather resistance — bath, balcony aur patio ke liye.
+Polished Porcelain | Living Room, Bedroom, Showroom Floors | Glossy
+Glazed Porcelain | Floors, Walls, Kitchen, Bathroom | Glossy
+Matt Porcelain | Bathroom, Balcony, Less-Slippery Floors | Matte
+Full Body Porcelain | Commercial Areas, Hospitals, High-Traffic Areas | Matte
+Outdoor Porcelain | Terrace, Patio, Garden Paths | Matte
+
+# Outdoor Tiles
+Image:
+Price:
+Applications: Parking, Driveways, Poolside, Balcony, Front Elevation, Cool Roof & Garden Paths.
+Glossy: Glazed / Cool-Reflective Surface: Clean look aur stain resistance.
+Matte: Matte / Anti-Skid / Paver Finish: Heavy load aur grip — parking, driveways aur poolside ke liye.
+Parking Tiles | Parking, Driveways | Matte
+Anti-Skid Tiles | Balcony, Terrace, Poolside | Matte
+Elevation Tiles | Front Elevation, Exterior Walls | Matte
+Cool Roof Tiles | Terrace, Rooftops (Heat Reduction) | Matte
+Paver Tiles | Garden Paths, Footpaths, Courtyards | Matte
+
+# Mosaic Tiles
+Image:
+Price:
+Applications: Swimming Pools, Kitchen Backsplash, Bathrooms, Spas, Accent Walls & Bars.
+Glossy: Glossy Glass / Metallic Mosaic: Light reflection aur depth — pools aur backsplash ke liye.
+Matte: Matte Stone / Ceramic Mosaic: Natural texture — spas aur bathrooms ke liye.
+Glass Mosaic | Swimming Pools, Bathrooms, Feature Walls | Glossy
+Ceramic Mosaic | Kitchen Backsplash, Bathrooms | Glossy
+Stone Mosaic | Accent Walls, Spas, Bathroom Floors | Matte
+Metallic Mosaic | Decorative Walls, Bars, Showrooms | Glossy
+
+# Subway Tiles
+Image:
+Price:
+Applications: Kitchen Backsplash, Modern Bathroom Walls, Classic Interiors & Accent Areas.
+Glossy: Glossy / Beveled Subway: Crisp classic reflection — kitchen backsplash ke liye.
+Matte: Matte / Colored Subway: Subtle modern warmth — kitchens aur accent walls ke liye.
+Glossy Subway | Kitchen Backsplash, Bathroom Walls | Glossy
+Matt Subway | Modern Kitchens, Bathroom Walls | Matte
+Beveled Subway | Classic Interiors, Backsplash | Glossy
+Colored Subway | Accent Walls, Feature Areas | Matte
+
+# Wooden Tiles
+Image:
+Price:
+Applications: Living Room & Bedroom Floors, Cafes, Restaurants, Farmhouses, Balconies & Terraces.
+Glossy: Satin / Rich Wood Finish: Polished wood look bina termite ki chinta ke.
+Matte: Matte / Rustic Wood Look: Natural grain feel — bedrooms, cafes aur balconies ke liye.
+Wooden Plank Porcelain | Living Room, Bedroom Floors | Matte
+Wooden Plank Ceramic | Walls, Light-Use Floors | Matte
+Rustic Wood Look | Cafes, Restaurants, Farmhouse Interiors | Matte
+Outdoor Wood Look | Balconies, Terraces | Matte
+
+# Large Format Tiles
+Image:
+Price:
+Applications: Premium Homes, Halls, Lobbies, Showrooms, Feature Walls & Kitchen Countertops.
+Glossy: Polished Large Format / Slabs: Minimal joints ke saath grand look — halls aur lobbies ke liye.
+Matte: Matte Large Format / Slabs: Calm architectural finish — modern spaces aur counters ke liye.
+Large Format Porcelain | Living Rooms, Showrooms, Commercial Spaces
+Slab Tiles | Feature Walls, Kitchen Countertops, Premium Flooring
+Polished Large Format | Halls, Lobbies, Premium Homes | Glossy
+Matt Large Format | Modern Interiors, Outdoor Areas | Matte
+
+# Decorative Tiles
+Image:
+Price:
+Applications: TV Unit Walls, Entrance Walls, Feature Walls, Industrial Interiors & Decorative Floors.
+Glossy: Glossy Highlighter / Murals: Eye-catching detail — focal walls ke liye.
+Matte: Matte Patterned / Cement / 3D: Tactile depth — accent walls aur studios ke liye.
+Highlighter / Border Tiles | Feature Walls, Kitchens, Bathrooms | Glossy
+Patterned / Printed Tiles | Accent Walls, Decorative Flooring | Matte
+Cement Look Tiles | Modern, Industrial Interiors | Matte
+3D / Textured Tiles | TV Unit Walls, Feature Walls | Matte
+Murals / Panels | Living Rooms, Entrance Walls | Glossy
+</script>
 <script>
-// APNA WHATSAPP NUMBER YAHAN DAALO (country code ke saath, + ya space ke bina)
-const PHONE = "919999999999";
+let PHONE = "919999999999"; // asli number data.txt ki "Phone:" line se aata hai
+let categories = [];
+let modalIdx = 0, modalFinish = null;
 
-const categories = [
-  { title:"Ceramic Tiles",
-    subs:"Glossy Tiles, Matte Tiles, Digital Wall, Highlighter, Floor, Anti-Skid, Elevation, Parking",
-    all:"Bathroom, Kitchen, Living Room Walls, Bedroom Floors, Balcony, Elevation & Parking.",
-    glossy:"Glossy Finish: Bright shine aur easy-clean surface — kitchen aur bathroom walls ke liye best.",
-    matte:"Matte / Anti-Skid Finish: Better grip aur low glare — wet areas, balcony aur parking ke liye ideal.",
-    items:[["Glossy Tiles","Bathroom, Kitchen, Living Room Walls"],["Matte Tiles","Bathroom, Kitchen, Living Room Walls"],["Digital Wall Tiles","Bathroom, Kitchen Walls, Accent Walls"],["Highlighter / Decor Tiles","Feature Walls, Kitchen Backsplash"],["Floor Tiles","Bedroom, Living Room, Low-Traffic Floors"],["Anti-Skid Floor Tiles","Bathroom, Balcony, Wet Areas"],["Elevation Tiles","Exterior Walls, Building Front Elevation"],["Parking Tiles","Parking Areas, Driveways"]] },
-  { title:"Vitrified Tiles",
-    subs:"PGVT, GVT Glossy, GVT Matte, Double Charge, Full Body, Soluble Salt/Nano, Outdoor, Wooden Plank",
-    all:"Living Rooms, Bedrooms, Showrooms, Shops, Hospitals, Offices, High-Traffic & Terraces.",
-    glossy:"Glossy / PGVT Finish: Mirror shine aur wide feel — living room aur showroom floors ke liye.",
-    matte:"Matte / GVT / Full-Body Finish: Heavy durability aur grip — commercial, offices aur terraces ke liye.",
-    items:[["PGVT (Polished Glazed Vitrified Tiles)","Living Room, Bedroom, Showroom Floors"],["GVT Glossy (Glazed Vitrified Tiles)","Living Room, Bedroom, Kitchen, Walls"],["GVT Matte (Glazed Vitrified Tiles)","Living Room, Bedroom, Kitchen, Walls"],["Double Charge Vitrified Tiles","Commercial Areas, Shops, High-Traffic Floors"],["Full Body Vitrified Tiles","Showrooms, Hospitals, Offices, Heavy-Traffic Areas"],["Soluble Salt / Nano Vitrified Tiles","Living Room, Bedroom, Budget-Friendly Flooring"],["Parking / Outdoor Vitrified Tiles","Parking, Driveways, Terraces, Balconies"],["Wooden Plank (GVT)","Bedroom, Living Room, Wood-Look Flooring"]] },
-  { title:"Porcelain Tiles",
-    subs:"Polished Porcelain, Glazed Porcelain, Matt Porcelain, Full Body, Outdoor Porcelain",
-    all:"Showroom Floors, Kitchen, Bathroom, Balcony, Hospitals, Commercial & Garden Paths.",
-    glossy:"Polished / Glazed Porcelain: Dense low-porosity body ke saath rich shine.",
-    matte:"Matt / Outdoor Porcelain: Strong grip aur weather resistance — bath, balcony aur patio ke liye.",
-    items:[["Polished Porcelain","Living Room, Bedroom, Showroom Floors"],["Glazed Porcelain","Floors, Walls, Kitchen, Bathroom"],["Matt Porcelain","Bathroom, Balcony, Less-Slippery Floors"],["Full Body Porcelain","Commercial Areas, Hospitals, High-Traffic Areas"],["Outdoor Porcelain","Terrace, Patio, Garden Paths"]] },
-  { title:"Outdoor Tiles",
-    subs:"Parking Tiles, Anti-Skid Tiles, Elevation Tiles, Cool Roof Tiles, Paver Tiles",
-    all:"Parking, Driveways, Poolside, Balcony, Front Elevation, Cool Roof & Garden Paths.",
-    glossy:"Glazed / Cool-Reflective Surface: Clean look aur stain resistance.",
-    matte:"Matte / Anti-Skid / Paver Finish: Heavy load aur grip — parking, driveways aur poolside ke liye.",
-    items:[["Parking Tiles","Parking, Driveways"],["Anti-Skid Tiles","Balcony, Terrace, Poolside"],["Elevation Tiles","Front Elevation, Exterior Walls"],["Cool Roof Tiles","Terrace, Rooftops (Heat Reduction)"],["Paver Tiles","Garden Paths, Footpaths, Courtyards"]] },
-  { title:"Mosaic Tiles",
-    subs:"Glass Mosaic, Ceramic Mosaic, Stone Mosaic, Metallic Mosaic",
-    all:"Swimming Pools, Kitchen Backsplash, Bathrooms, Spas, Accent Walls & Bars.",
-    glossy:"Glossy Glass / Metallic Mosaic: Light reflection aur depth — pools aur backsplash ke liye.",
-    matte:"Matte Stone / Ceramic Mosaic: Natural texture — spas aur bathrooms ke liye.",
-    items:[["Glass Mosaic","Swimming Pools, Bathrooms, Feature Walls"],["Ceramic Mosaic","Kitchen Backsplash, Bathrooms"],["Stone Mosaic","Accent Walls, Spas, Bathroom Floors"],["Metallic Mosaic","Decorative Walls, Bars, Showrooms"]] },
-  { title:"Subway Tiles",
-    subs:"Glossy Subway, Matt Subway, Beveled Subway, Colored Subway",
-    all:"Kitchen Backsplash, Modern Bathroom Walls, Classic Interiors & Accent Areas.",
-    glossy:"Glossy / Beveled Subway: Crisp classic reflection — kitchen backsplash ke liye.",
-    matte:"Matte / Colored Subway: Subtle modern warmth — kitchens aur accent walls ke liye.",
-    items:[["Glossy Subway","Kitchen Backsplash, Bathroom Walls"],["Matt Subway","Modern Kitchens, Bathroom Walls"],["Beveled Subway","Classic Interiors, Backsplash"],["Colored Subway","Accent Walls, Feature Areas"]] },
-  { title:"Wooden Tiles",
-    subs:"Wooden Plank Porcelain, Wooden Plank Ceramic, Rustic Wood Look, Outdoor Wood Look",
-    all:"Living Room & Bedroom Floors, Cafes, Restaurants, Farmhouses, Balconies & Terraces.",
-    glossy:"Satin / Rich Wood Finish: Polished wood look bina termite ki chinta ke.",
-    matte:"Matte / Rustic Wood Look: Natural grain feel — bedrooms, cafes aur balconies ke liye.",
-    items:[["Wooden Plank Porcelain","Living Room, Bedroom Floors"],["Wooden Plank Ceramic","Walls, Light-Use Floors"],["Rustic Wood Look","Cafes, Restaurants, Farmhouse Interiors"],["Outdoor Wood Look","Balconies, Terraces"]] },
-  { title:"Large Format Tiles",
-    subs:"Large Format Porcelain, Slab Tiles, Polished Large Format, Matt Large Format",
-    all:"Premium Homes, Halls, Lobbies, Showrooms, Feature Walls & Kitchen Countertops.",
-    glossy:"Polished Large Format / Slabs: Minimal joints ke saath grand look — halls aur lobbies ke liye.",
-    matte:"Matte Large Format / Slabs: Calm architectural finish — modern spaces aur counters ke liye.",
-    items:[["Large Format Porcelain","Living Rooms, Showrooms, Commercial Spaces"],["Slab Tiles","Feature Walls, Kitchen Countertops, Premium Flooring"],["Polished Large Format","Halls, Lobbies, Premium Homes"],["Matt Large Format","Modern Interiors, Outdoor Areas"]] },
-  { title:"Decorative Tiles",
-    subs:"Highlighter / Border, Patterned / Printed, Cement Look, 3D / Textured, Murals / Panels",
-    all:"TV Unit Walls, Entrance Walls, Feature Walls, Industrial Interiors & Decorative Floors.",
-    glossy:"Glossy Highlighter / Murals: Eye-catching detail — focal walls ke liye.",
-    matte:"Matte Patterned / Cement / 3D: Tactile depth — accent walls aur studios ke liye.",
-    items:[["Highlighter / Border Tiles","Feature Walls, Kitchens, Bathrooms"],["Patterned / Printed Tiles","Accent Walls, Decorative Flooring"],["Cement Look Tiles","Modern, Industrial Interiors"],["3D / Textured Tiles","TV Unit Walls, Feature Walls"],["Murals / Panels","Living Rooms, Entrance Walls"]] }
-];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 
-const catalogEl = document.getElementById("catalog");
-const selectedFinish = Array(categories.length).fill(null); // shuru mein koi finish selected nahi
+// data.txt padhna
+function parseData(text) {
+  const cats = []; let cur = null;
+  text.split(/\r?\n/).forEach(raw => {
+    const line = raw.trim();
+    if (!line || line.startsWith("//")) return;
+    if (line.startsWith("#")) { cur = { title: line.replace(/^#+\s*/, ""), image:"", price:"", all:"", glossy:"", matte:"", items:[] }; cats.push(cur); return; }
+    const m = line.match(/^(Phone|Image|Price|Applications|Glossy|Matte):\s*(.*)$/i);
+    if (m) {
+      const k = m[1].toLowerCase(), v = m[2].trim();
+      if (k === "phone") { if (v) PHONE = v.replace(/\D/g, ""); }
+      else if (cur) { cur[k === "applications" ? "all" : k] = v; }
+      return;
+    }
+    if (cur && line.includes("|")) {
+      const p = line.split("|").map(s => s.trim());
+      const f = (p[2] || "").toLowerCase();
+      cur.items.push({ name:p[0], app:p[1] || "", finish: f === "glossy" ? "Glossy" : f === "matte" ? "Matte" : "" });
+    }
+  });
+  return cats;
+}
 
-// data-sub har chip par hai: future mein chip ko select/filter karne ke liye
-catalogEl.innerHTML = categories.map((c, i) => `
-  <div class="tile-card" data-cat="${i}">
-    <div class="blk b-name"><span class="cat-num">${String(i + 1).padStart(2, "0")}</span><h2>${c.title}</h2></div>
-    <div class="blk b-subs">
-      <div class="sub-label">Sub-Categories</div>
-      <div class="sub-list">${c.subs.split(", ").map(s => `<span class="sub-chip" data-sub="${s}">${s}</span>`).join("")}</div>
-    </div>
-    <div class="blk b-apps" id="right-${i}" onclick="openModal(${i})">
-      <span class="finish-badge" id="badge-${i}">Applications</span>
-      <p class="info-text" id="info-${i}">${c.all}</p>
-    </div>
-    <div class="blk b-fin">
-      ${["Glossy","Matte"].map(f => `<button type="button" class="finish-pill" onclick="pickFinish(${i}, '${f}', this)">${f}</button>`).join("")}
-    </div>
-    <div class="blk b-buy" onclick="openModal(${i})">Details &amp; Buy →</div>
-  </div>
-`).join("");
+function priceHtml(v) {
+  if (!v) return "";
+  const r = v.match(/(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/), one = v.match(/\d+(?:\.\d+)?/);
+  const main = r ? `₹${r[1]} – ₹${r[2]} / sq ft` : one ? `From ₹${one[0]} / sq ft` : esc(v);
+  return `<div class="price"><b>${main}</b><small>Approx. — size aur brand ke hisaab se badalta hai</small></div>`;
+}
 
-const allCards = document.querySelectorAll(".tile-card");
+function render() {
+  const el = document.getElementById("catalog");
+  if (!categories.length) { el.innerHTML = `<p class="msg">Koi category nahi mili. data.txt check karein.</p>`; return; }
+  el.innerHTML = categories.map((c, i) => `
+    <div class="tile-card" data-cat="${i}">
+      <div class="blk b-name"><span class="cat-num">${String(i + 1).padStart(2, "0")}</span><h2>${esc(c.title)}</h2></div>
+      <div class="blk b-photo" onclick="openModal(${i})">
+        <div class="ph ph${i % 3}"></div>
+        ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.title)}" loading="lazy" onerror="this.remove()">` : ""}
+      </div>
+      <div class="blk b-apps" onclick="openModal(${i})">
+        <span class="finish-badge">Applications</span>
+        <p class="info-text">${esc(c.all)}</p>
+        ${priceHtml(c.price)}
+      </div>
+      <div class="blk b-buy" onclick="openModal(${i})">Details &amp; Enquiry →</div>
+    </div>`).join("");
+
+  const cards = document.querySelectorAll(".tile-card");
+  const reveal = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("show"); reveal.unobserve(e.target); } }), { threshold: 0.12 });
+  cards.forEach(c => reveal.observe(c));
+  handleScrollEffects();
+}
+
 const heroArrow = document.getElementById("heroArrow");
 const layers = document.querySelectorAll(".px");
-
-const reveal = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("show"); reveal.unobserve(e.target); } });
-}, { threshold: 0.12 });
-allCards.forEach(c => reveal.observe(c));
-
 function handleScrollEffects() {
   const y = window.scrollY, center = window.innerHeight / 2;
   layers.forEach(l => { l.style.transform = `translateY(${-y * l.dataset.speed}px)`; });
   heroArrow.classList.toggle("stopped", y > 40);
+  const cards = document.querySelectorAll(".tile-card");
   let closest = null, minDist = Infinity;
-  allCards.forEach(card => {
+  cards.forEach(card => {
     const r = card.getBoundingClientRect();
     if (r.bottom > 0 && r.top < window.innerHeight) {
       const d = Math.abs(center - (r.top + r.height / 2));
       if (d < minDist) { minDist = d; closest = card; }
     }
   });
-  allCards.forEach(card => card.classList.toggle("in-focus", card === closest && y > 60));
+  cards.forEach(card => card.classList.toggle("in-focus", card === closest && y > 60));
 }
 window.addEventListener("scroll", handleScrollEffects, { passive: true });
-window.addEventListener("load", handleScrollEffects);
-handleScrollEffects();
 
-// Glossy / Matte: dabane par select, wahi dobara dabane par unselect
-function pickFinish(idx, finish, btn) {
-  const wasActive = selectedFinish[idx] === finish;
-  selectedFinish[idx] = wasActive ? null : finish;
-  btn.parentElement.querySelectorAll(".finish-pill").forEach(el => el.classList.remove("active"));
-  if (!wasActive) btn.classList.add("active");
-
-  const badge = document.getElementById("badge-" + idx), info = document.getElementById("info-" + idx), right = document.getElementById("right-" + idx), d = categories[idx];
-  right.classList.remove("glossy-mode", "matte-mode");
-  const cur = selectedFinish[idx];
-  if (cur === "Glossy") { badge.innerText = "Glossy Finish"; info.innerText = d.glossy; right.classList.add("glossy-mode"); }
-  else if (cur === "Matte") { badge.innerText = "Matte Finish"; info.innerText = d.matte; right.classList.add("matte-mode"); }
-  else { badge.innerText = "Applications"; info.innerText = d.all; }
-  info.classList.remove("swap"); void info.offsetWidth; info.classList.add("swap");
+// Modal: Glossy / Matte yahin chunte hain
+function fillModal() {
+  const d = categories[modalIdx], f = modalFinish;
+  document.querySelectorAll(".m-fin .finish-pill").forEach(b => b.classList.toggle("active", b.dataset.f === f));
+  document.getElementById("modalNote").textContent = f === "Glossy" ? d.glossy : f === "Matte" ? d.matte : "";
+  const list = d.items.filter(it => !f || !it.finish || it.finish === f);
+  document.getElementById("modalList").innerHTML = list.map((it, n) => `
+    <div class="spec-row" style="animation-delay:${n * 55}ms">
+      <div class="spec-sub">${esc(it.name)}</div>
+      <div class="spec-app">Application: ${esc(it.app)}</div>
+    </div>`).join("");
+  const msg = encodeURIComponent(`Hi, mujhe ${d.title}${f ? " (" + f + ")" : ""} ke catalog aur rates ki jankari chahiye.`);
+  document.getElementById("whatsappLink").href = `https://wa.me/${PHONE}?text=${msg}`;
 }
+document.querySelectorAll(".m-fin .finish-pill").forEach(b => b.addEventListener("click", () => {
+  modalFinish = modalFinish === b.dataset.f ? null : b.dataset.f; // dobara dabane par unselect
+  fillModal();
+}));
 
 function openModal(idx) {
-  const d = categories[idx], finish = selectedFinish[idx];
-  document.getElementById("modalCatNum").innerText = finish ? "FINISH: " + finish.toUpperCase() : "CATEGORY";
-  document.getElementById("modalTitle").innerText = d.title;
-  document.getElementById("modalList").innerHTML = d.items.map((row, n) => `
-    <div class="spec-row" style="animation-delay:${n * 55}ms">
-      <div class="spec-sub">${row[0]}</div>
-      <div class="spec-app">Application: ${row[1]}</div>
-    </div>`).join("");
-  const msg = encodeURIComponent(`Hi, mujhe ${d.title}${finish ? " (" + finish + ")" : ""} ke catalog aur rates ki jankari chahiye.`);
-  document.getElementById("whatsappLink").href = `https://wa.me/${PHONE}?text=${msg}`;
+  modalIdx = idx; modalFinish = null;
+  document.getElementById("modalTitle").innerText = categories[idx].title;
+  fillModal();
   document.getElementById("categoryModal").classList.add("active");
   document.body.classList.add("lock");
 }
-
 function forceClose() {
   document.getElementById("categoryModal").classList.remove("active");
   document.body.classList.remove("lock");
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape") forceClose(); });
+
+// data.txt load (cache se bachne ke liye timestamp). Na mile to page ke andar wali copy chalegi.
+function useEmbedded() {
+  categories = parseData(document.getElementById("embeddedData").textContent);
+  render();
+}
+try {
+  fetch("data.txt?v=" + Date.now())
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => { const c = parseData(t); if (!c.length) throw new Error("empty"); categories = c; render(); })
+    .catch(useEmbedded);
+} catch (e) { useEmbedded(); }
 </script>
 </body>
 </html>
