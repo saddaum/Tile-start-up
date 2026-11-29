@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tile Product Catalog — 50/50 Split</title>
+  <title>Tile Product Catalog — Interactive Showcase</title>
 
   <style>
     * {
@@ -18,183 +18,282 @@
     }
 
     body {
-      background-color: #0b0b0d;
+      background-color: #09090b;
       color: #f4f4f5;
-      line-height: 1.5;
+      line-height: 1.45;
       touch-action: pan-y;
+      position: relative;
+    }
+
+    /* POINT 4: PARALLAX SLOW-MOVING BACKGROUND LAYER */
+    .parallax-bg {
+      position: fixed;
+      inset: -15% 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 55%, rgba(251, 191, 36, 0.07), transparent 45%),
+        radial-gradient(circle at 40% 85%, rgba(168, 85, 247, 0.07), transparent 45%),
+        #09090b;
+      will-change: transform;
+      pointer-events: none;
     }
 
     /* HERO SECTION */
     .hero {
-      min-height: 70vh;
+      min-height: 68vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 40px 20px;
-      background: radial-gradient(circle at top, #1e1e24 0%, #0b0b0d 75%);
+      padding: 40px 20px 28px;
     }
 
     .brand-tag {
-      font-size: 12px;
+      font-size: 11px;
       letter-spacing: 3px;
       text-transform: uppercase;
       color: #a1a1aa;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .hero h1 {
-      font-size: clamp(2.1rem, 5.5vw, 3.8rem);
+      font-size: clamp(2rem, 5.5vw, 3.6rem);
       font-weight: 700;
       letter-spacing: -1px;
-      max-width: 780px;
-      margin-bottom: 14px;
+      max-width: 760px;
+      margin-bottom: 12px;
       background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .hero p {
-      font-size: 1.05rem;
+      font-size: 1rem;
       color: #a1a1aa;
-      max-width: 540px;
-      margin-bottom: 28px;
+      max-width: 520px;
+      margin-bottom: 30px;
     }
 
-    .hero-btn {
-      padding: 14px 30px;
-      background: #ffffff;
-      color: #0b0b0d;
+    /* POINT 3: BOUNCING ARROW THAT STOPS ON SCROLL */
+    .scroll-arrow {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
       text-decoration: none;
-      font-weight: 600;
-      border-radius: 999px;
+      color: #ffffff;
+      cursor: pointer;
+      animation: bounceArrow 1.5s infinite ease-in-out;
+      transition: opacity 0.35s ease;
+    }
+
+    .scroll-arrow.stopped {
+      animation: none;
+      opacity: 0.45;
+    }
+
+    .scroll-arrow span {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #a1a1aa;
+    }
+
+    .arrow-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid #3f3f46;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    @keyframes bounceArrow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(10px); }
     }
 
     /* SHOWCASE GRID */
     .showcase {
-      max-width: 1240px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 36px 20px 100px;
+      padding: 20px 16px 100px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-      gap: 26px;
+      gap: 20px;
     }
 
-    /* 50% LEFT / 50% RIGHT CARD */
+    /* POINT 1: COMPACT HEIGHT CARD + SCROLL REVEAL */
     .tile-card {
-      min-height: 320px;
-      background: #141417;
+      min-height: 225px; /* Compact height */
+      background: rgba(20, 20, 24, 0.92);
       border: 1px solid #27272a;
-      border-radius: 22px;
+      border-radius: 20px;
       overflow: hidden;
       display: flex;
       flex-direction: row;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
-    .card-left {
-      width: 50%;
-      padding: 18px;
-      background: #18181c;
+    .tile-card.reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Active card in center focus */
+    .tile-card.in-focus {
+      border-color: #71717a;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    /* POINT 2: 15% MAIN CATEGORY + 35% SUB-CATEGORY & FINISH + 50% RIGHT INFO */
+    .part-main-15 {
+      width: 15%;
+      background: #1c1c21;
       border-right: 1px solid #27272a;
+      padding: 10px 4px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
 
     .cat-num {
-      font-size: 10px;
-      letter-spacing: 2px;
+      font-size: 9px;
+      letter-spacing: 1px;
       color: #a1a1aa;
-      text-transform: uppercase;
-      margin-bottom: 3px;
+      margin-bottom: 6px;
     }
 
-    .card-left h2 {
-      font-size: 1.2rem;
+    .part-main-15 h2 {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 0.92rem;
       font-weight: 700;
+      letter-spacing: 0.5px;
       color: #ffffff;
-      line-height: 1.2;
+      max-height: 175px;
+      overflow: hidden;
+    }
+
+    .part-sub-35 {
+      width: 35%;
+      background: #151519;
+      border-right: 1px solid #27272a;
+      padding: 12px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .sub-label {
-      font-size: 10px;
+      font-size: 9px;
       text-transform: uppercase;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
       color: #71717a;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .sub-list {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       color: #e4e4e7;
-      line-height: 1.4;
+      line-height: 1.35;
+      max-height: 98px;
+      overflow-y: auto;
     }
 
     .finish-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
     }
 
     .finish-pill {
       background: #222227;
       color: #a1a1aa;
       border: 1px solid #323238;
-      padding: 5px 9px;
+      padding: 3px 7px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.66rem;
       font-weight: 600;
       cursor: pointer;
     }
 
     .finish-pill.active {
       background: #ffffff;
-      color: #0b0b0d;
+      color: #09090b;
       border-color: #ffffff;
     }
 
     /* RIGHT 50% */
-    .card-right {
+    .card-right-50 {
       width: 50%;
-      padding: 18px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      background: linear-gradient(160deg, rgba(24,24,30,0.92), rgba(45,55,72,0.88));
+      background: linear-gradient(155deg, rgba(24,24,30,0.9), rgba(45,55,72,0.85));
+      transition: filter 0.25s ease;
+    }
+
+    .card-right-50.glossy-mode {
+      filter: contrast(1.08) saturate(1.18);
+    }
+
+    .card-right-50.matte-mode {
+      filter: contrast(0.95) saturate(0.85);
     }
 
     .finish-badge {
       display: inline-block;
       align-self: flex-start;
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       font-weight: 700;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
-      padding: 4px 8px;
-      border-radius: 6px;
+      padding: 3px 7px;
+      border-radius: 5px;
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .info-text {
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       color: #f4f4f5;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
+    /* POINT 5: DETAILS & BUY BUTTON FILLS COLOR WHEN CARD IS IN CENTER FOCUS */
     .open-btn {
-      margin-top: 12px;
-      padding: 9px 12px;
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 10px;
-      font-size: 0.78rem;
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      font-size: 0.74rem;
       font-weight: 600;
       text-align: center;
-      color: #ffffff;
+      color: #e4e4e7;
+      transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform 0.25s ease;
+    }
+
+    .tile-card.in-focus .open-btn {
+      background: #25D366;
+      color: #09090b;
+      border-color: #25D366;
+      font-weight: 700;
+      transform: scale(1.02);
     }
 
     /* MODAL */
@@ -223,6 +322,12 @@
       overflow-y: auto;
       padding: 24px;
       position: relative;
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
     }
 
     .close-btn {
@@ -268,7 +373,7 @@
       text-align: center;
       padding: 13px;
       background: #25D366;
-      color: #0b0b0d;
+      color: #09090b;
       font-weight: 700;
       border-radius: 12px;
       text-decoration: none;
@@ -278,22 +383,28 @@
 </head>
 <body>
 
+  <!-- PARALLAX BACKGROUND -->
+  <div class="parallax-bg" id="parallaxBg"></div>
+
   <section class="hero">
     <div class="brand-tag">CURATED TILE ARCHITECTURE • MORBI & BHIWANDI</div>
     <h1>Har Surface Ke Liye Complete Tile Range.</h1>
-    <p>Left side mein category, sub-category aur finish chunein; right side mein application aur details dekhein.</p>
-    <a href="#catalog" class="hero-btn">Categories Dekhein</a>
+    <p>Category, sub-category aur finish chunein — har application ke liye seedhi jankari.</p>
+    <a href="#catalog" class="scroll-arrow" id="heroArrow">
+      <span>Scroll</span>
+      <div class="arrow-circle">↓</div>
+    </a>
   </section>
 
   <section class="showcase" id="catalog">
 
     <!-- 1. CERAMIC TILES -->
     <div class="tile-card" data-cat="0">
-      <div class="card-left">
-        <div>
-          <div class="cat-num">01 / CERAMIC</div>
-          <h2>Ceramic Tiles</h2>
-        </div>
+      <div class="part-main-15">
+        <div class="cat-num">01</div>
+        <h2>Ceramic Tiles</h2>
+      </div>
+      <div class="part-sub-35">
         <div>
           <div class="sub-label">Sub-Categories</div>
           <div class="sub-list">Wall (Glossy/Matt), Digital Wall, Highlighter, Floor, Anti-Skid, Elevation, Parking</div>
@@ -307,7 +418,7 @@
           </div>
         </div>
       </div>
-      <div class="card-right" onclick="openModal(0)">
+      <div class="card-right-50" id="right-0" onclick="openModal(0)">
         <div>
           <span class="finish-badge" id="badge-0">Applications</span>
           <p class="info-text" id="info-0">Bathroom, Kitchen, Living Room Walls, Bedroom Floors, Balcony, Elevation & Parking.</p>
@@ -318,11 +429,11 @@
 
     <!-- 2. VITRIFIED TILES -->
     <div class="tile-card" data-cat="1">
-      <div class="card-left">
-        <div>
-          <div class="cat-num">02 / VITRIFIED</div>
-          <h2>Vitrified Tiles</h2>
-        </div>
+      <div class="part-main-15">
+        <div class="cat-num">02</div>
+        <h2>Vitrified Tiles</h2>
+      </div>
+      <div class="part-sub-35">
         <div>
           <div class="sub-label">Sub-Categories</div>
           <div class="sub-list">PGVT, GVT (Matt/Glossy), Double Charge, Full Body, Soluble Salt/Nano, Outdoor, Wooden Plank</div>
@@ -336,7 +447,7 @@
           </div>
         </div>
       </div>
-      <div class="card-right" onclick="openModal(1)">
+      <div class="card-right-50" id="right-1" onclick="openModal(1)">
         <div>
           <span class="finish-badge" id="badge-1">Applications</span>
           <p class="info-text" id="info-1">Living Rooms, Bedrooms, Showrooms, Shops, Hospitals, Offices, High-Traffic & Terraces.</p>
@@ -347,11 +458,11 @@
 
     <!-- 3. PORCELAIN TILES -->
     <div class="tile-card" data-cat="2">
-      <div class="card-left">
-        <div>
-          <div class="cat-num">03 / PORCELAIN</div>
-          <h2>Porcelain Tiles</h2>
-        </div>
+      <div class="part-main-15">
+        <div class="cat-num">03</div>
+        <h2>Porcelain Tiles</h2>
+      </div>
+      <div class="part-sub-35">
         <div>
           <div class="sub-label">Sub-Categories</div>
           <div class="sub-list">Polished Porcelain, Glazed Porcelain, Matt Porcelain, Full Body, Outdoor Porcelain</div>
@@ -365,7 +476,7 @@
           </div>
         </div>
       </div>
-      <div class="card-right" onclick="openModal(2)">
+      <div class="card-right-50" id="right-2" onclick="openModal(2)">
         <div>
           <span class="finish-badge" id="badge-2">Applications</span>
           <p class="info-text" id="info-2">Showroom Floors, Kitchen, Bathroom, Balcony, Hospitals, Commercial & Garden Paths.</p>
@@ -376,11 +487,11 @@
 
     <!-- 4. OUTDOOR TILES -->
     <div class="tile-card" data-cat="3">
-      <div class="card-left">
-        <div>
-          <div class="cat-num">04 / OUTDOOR</div>
-          <h2>Outdoor Tiles</h2>
-        </div>
+      <div class="part-main-15">
+        <div class="cat-num">04</div>
+        <h2>Outdoor Tiles</h2>
+      </div>
+      <div class="part-sub-35">
         <div>
           <div class="sub-label">Sub-Categories</div>
           <div class="sub-list">Parking Tiles, Anti-Skid Tiles, Elevation Tiles, Cool Roof Tiles, Paver Tiles</div>
@@ -394,7 +505,7 @@
           </div>
         </div>
       </div>
-      <div class="card-right" onclick="openModal(3)">
+      <div class="card-right-50" id="right-3" onclick="openModal(3)">
         <div>
           <span class="finish-badge" id="badge-3">Applications</span>
           <p class="info-text" id="info-3">Parking, Driveways, Poolside, Balcony, Front Elevation, Cool Roof & Garden Paths.</p>
@@ -405,11 +516,11 @@
 
     <!-- 5. MOSAIC TILES -->
     <div class="tile-card" data-cat="4">
-      <div class="card-left">
-        <div>
-          <div class="cat-num">05 / MOSAIC</div>
-          <h2>Mosaic Tiles</h2>
-        </div>
+      <div class="part-main-15">
+        <div class="cat-num">05</div>
+        <h2>Mosaic Tiles</h2>
+      </div>
+      <div class="part-sub-35">
         <div>
           <div class="sub-label">Sub-Categories</div>
           <div class="sub-list">Glass Mosaic, Ceramic Mosaic, Stone Mosaic, Metallic Mosaic</div>
@@ -423,7 +534,7 @@
           </div>
         </div>
       </div>
-      <div class="card-right" onclick="openModal(4)">
+      <div class="card-right-50" id="right-4" onclick="openModal(4)">
         <div>
           <span class="finish-badge" id="badge-4">Applications</span>
           <p class="info-text" id="info-4">Swimming Pools, Kitchen Backsplash, Bathrooms, Spas, Accent Walls & Bars.</p>
@@ -434,11 +545,11 @@
 
     <!-- 6. SUBWAY TILES -->
     <div class="tile-card" data-cat="5">
-      <div class="card-left">
-        <div>
-          <div class="cat-num">06 / SUBWAY</div>
-          <h2>Subway Tiles</h2>
-        </div>
+      <div class="part-main-15">
+        <div class="cat-num">06</div>
+        <h2>Subway Tiles</h2>
+      </div>
+      <div class="part-sub-35">
         <div>
           <div class="sub-label">Sub-Categories</div>
           <div class="sub-list">Glossy Subway, Matt Subway, Beveled Subway, Colored Subway</div>
@@ -452,7 +563,7 @@
           </div>
         </div>
       </div>
-      <div class="card-right" onclick="openModal(5)">
+      <div class="card-right-50" id="right-5" onclick="openModal(5)">
         <div>
           <span class="finish-badge" id="badge-5">Applications</span>
           <p class="info-text" id="info-5">Kitchen Backsplash, Modern Bathroom Walls, Classic Interiors & Accent Areas.</p>
@@ -463,11 +574,11 @@
 
     <!-- 7. WOODEN TILES -->
     <div class="tile-card" data-cat="6">
-      <div class="card-left">
-        <div>
-          <div class="cat-num">07 / WOODEN</div>
-          <h2>Wooden Tiles</h2>
-        </div>
+      <div class="part-main-15">
+        <div class="cat-num">07</div>
+        <h2>Wooden Tiles</h2>
+      </div>
+      <div class="part-sub-35">
         <div>
           <div class="sub-label">Sub-Categories</div>
           <div class="sub-list">Wooden Plank Porcelain, Wooden Plank Ceramic, Rustic Wood Look, Outdoor Wood Look</div>
@@ -481,7 +592,7 @@
           </div>
         </div>
       </div>
-      <div class="card-right" onclick="openModal(6)">
+      <div class="card-right-50" id="right-6" onclick="openModal(6)">
         <div>
           <span class="finish-badge" id="badge-6">Applications</span>
           <p class="info-text" id="info-6">Living Room & Bedroom Floors, Cafes, Restaurants, Farmhouses, Balconies & Terraces.</p>
@@ -492,11 +603,11 @@
 
     <!-- 8. LARGE FORMAT TILES -->
     <div class="tile-card" data-cat="7">
-      <div class="card-left">
-        <div>
-          <div class="cat-num">08 / LARGE FORMAT</div>
-          <h2>Large Format Tiles</h2>
-        </div>
+      <div class="part-main-15">
+        <div class="cat-num">08</div>
+        <h2>Large Format</h2>
+      </div>
+      <div class="part-sub-35">
         <div>
           <div class="sub-label">Sub-Categories</div>
           <div class="sub-list">Large Format Porcelain, Slab Tiles, Polished Large Format, Matt Large Format</div>
@@ -510,7 +621,7 @@
           </div>
         </div>
       </div>
-      <div class="card-right" onclick="openModal(7)">
+      <div class="card-right-50" id="right-7" onclick="openModal(7)">
         <div>
           <span class="finish-badge" id="badge-7">Applications</span>
           <p class="info-text" id="info-7">Premium Homes, Halls, Lobbies, Showrooms, Feature Walls & Kitchen Countertops.</p>
@@ -521,11 +632,11 @@
 
     <!-- 9. DECORATIVE TILES -->
     <div class="tile-card" data-cat="8">
-      <div class="card-left">
-        <div>
-          <div class="cat-num">09 / DECORATIVE</div>
-          <h2>Decorative Tiles</h2>
-        </div>
+      <div class="part-main-15">
+        <div class="cat-num">09</div>
+        <h2>Decorative</h2>
+      </div>
+      <div class="part-sub-35">
         <div>
           <div class="sub-label">Sub-Categories</div>
           <div class="sub-list">Highlighter / Border, Patterned / Printed, Cement Look, 3D / Textured, Murals / Panels</div>
@@ -534,66 +645,4 @@
           <div class="sub-label">Finish</div>
           <div class="finish-row">
             <button type="button" class="finish-pill active" onclick="pickFinish(8, 'All', this)">All</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(8, 'Glossy', this)">Glossy</button>
-            <button type="button" class="finish-pill" onclick="pickFinish(8, 'Matte', this)">Matte</button>
-          </div>
-        </div>
-      </div>
-      <div class="card-right" onclick="openModal(8)">
-        <div>
-          <span class="finish-badge" id="badge-8">Applications</span>
-          <p class="info-text" id="info-8">TV Unit Walls, Entrance Walls, Feature Walls, Industrial Interiors & Decorative Floors.</p>
-        </div>
-        <div class="open-btn">Details & Buy →</div>
-      </div>
-    </div>
-
-  </section>
-
-  <!-- MODAL -->
-  <div class="modal-overlay" id="categoryModal" onclick="closeModal(event)">
-    <div class="modal-box">
-      <button class="close-btn" onclick="forceClose()">×</button>
-      <div class="cat-num" id="modalCatNum">CATEGORY</div>
-      <h2 id="modalTitle">Tile Category</h2>
-      <div id="modalList"></div>
-      <a id="whatsappLink" href="#" target="_blank" class="buy-btn">Buy / Inquiry on WhatsApp</a>
-    </div>
-  </div>
-
-  <script>
-    const catalogDetails = [
-      {
-        title: "Ceramic Tiles",
-        all: "Bathroom, Kitchen, Living Room Walls, Bedroom Floors, Balcony, Elevation & Parking.",
-        glossy: "Glossy Finish: Bright shine aur easy-clean surface — kitchen aur bathroom walls ke liye best.",
-        matte: "Matte / Anti-Skid Finish: Better grip aur low glare — wet areas, balcony aur parking ke liye ideal.",
-        items: [
-          ["Wall Tiles (Glossy, Matt)", "Bathroom, Kitchen, Living Room Walls"],
-          ["Digital Wall Tiles", "Bathroom, Kitchen Walls, Accent Walls"],
-          ["Highlighter / Decor Tiles", "Feature Walls, Kitchen Backsplash"],
-          ["Floor Tiles", "Bedroom, Living Room, Low-Traffic Floors"],
-          ["Anti-Skid Floor Tiles", "Bathroom, Balcony, Wet Areas"],
-          ["Elevation Tiles", "Exterior Walls, Building Front Elevation"],
-          ["Parking Tiles", "Parking Areas, Driveways"]
-        ]
-      },
-      {
-        title: "Vitrified Tiles",
-        all: "Living Rooms, Bedrooms, Showrooms, Shops, Hospitals, Offices, High-Traffic & Terraces.",
-        glossy: "Glossy / PGVT Finish: Mirror shine aur wide feel — living room aur showroom floors ke liye.",
-        matte: "Matte / GVT / Full-Body Finish: Heavy durability aur grip — commercial, offices aur terraces ke liye.",
-        items: [
-          ["PGVT (Polished Glazed Vitrified Tiles)", "Living Room, Bedroom, Showroom Floors"],
-          ["GVT (Glazed Vitrified Tiles – Matt & Glossy)", "Living Room, Bedroom, Kitchen, Walls"],
-          ["Double Charge Vitrified Tiles", "Commercial Areas, Shops, High-Traffic Floors"],
-          ["Full Body Vitrified Tiles", "Showrooms, Hospitals, Offices, Heavy-Traffic Areas"],
-          ["Soluble Salt / Nano Vitrified Tiles", "Living Room, Bedroom, Budget-Friendly Flooring"],
-          ["Parking / Outdoor Vitrified Tiles", "Parking, Driveways, Terraces, Balconies"],
-          ["Wooden Plank (GVT)", "Bedroom, Living Room, Wood-Look Flooring"]
-        ]
-      },
-      {
-        title: "Porcelain Tiles",
-        all: "Showroom Floors, Kitchen, Bathroom, Balcony, Hospitals, Commercial & Garden Paths.",
-        glossy: "Polished / Glazed Porcelain: Dense low-porosity 
+            <button type="button" class="fi
