@@ -1,551 +1,229 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Tile Product Catalog — Morbi &amp; Bhiwandi</title>
-<meta name="description" content="Har surface ke liye complete tile range. Category aur finish chunein aur WhatsApp par enquiry karein." />
-<meta property="og:title" content="Tile Product Catalog — Morbi &amp; Bhiwandi" />
-<meta property="og:description" content="Har surface ke liye complete tile range. WhatsApp par seedha enquiry." />
-<meta property="og:type" content="website" />
-<style>
-:root { --bg:#09090b; --text:#f4f4f5; --muted:rgba(255,255,255,.72); }
-* { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter","Helvetica Neue",Arial,sans-serif; }
-html { scroll-behavior:smooth; overflow-x:clip; }
-body { background:var(--bg); color:var(--text); line-height:1.45; touch-action:pan-y; overflow-x:clip; position:relative; }
-body.lock { overflow:hidden; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tile Catalog</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #09090b; color: #f4f4f5; padding: 20px; line-height: 1.5; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 14px; border-bottom: 1px solid #27272a; }
+    h1 { font-size: 1.5rem; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .filter-btn { background: #18181b; color: #e4e4e7; border: 1px solid #3f3f46; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 0.85rem; }
+    .filter-btn.active { background: #ffffff; color: #09090b; border-color: #ffffff; font-weight: 600; }
+    .cat-section { margin-bottom: 32px; }
+    .cat-title { font-size: 1.2rem; color: #fbbf24; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .tile-card { background: #141418; border: 1px solid #27272a; border-radius: 14px; padding: 16px; cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+    .tile-card:hover { transform: translateY(-2px); border-color: #52525b; }
+    .tile-name { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+    .tile-sub { font-size: 0.8rem; color: #a1a1aa; margin-bottom: 10px; }
+    .meta-line { font-size: 0.85rem; color: #d4d4d8; margin-bottom: 4px; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #27272a; }
+    .price { font-weight: 700; color: #ffffff; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .in-stock { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .out-stock { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
 
-/* PARALLAX: 3 layers */
-.px { position:fixed; inset:-30% 0; z-index:-1; pointer-events:none; will-change:transform; }
-.px-glow { background:radial-gradient(circle at 20% 20%,rgba(56,189,248,.13),transparent 40%),radial-gradient(circle at 80% 55%,rgba(251,191,36,.11),transparent 45%),radial-gradient(circle at 40% 85%,rgba(168,85,247,.11),transparent 45%),#09090b; }
-.px-grid { opacity:.06; background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 72px),repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 72px); }
-.px-shapes span { position:absolute; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.03); border-radius:6px; }
-
-/* HERO (SCOPED TO .hero) */
-.hero { position:relative; height:100vh; height:100svh; min-height:520px; overflow:hidden; background:#000; color:#fff; }
-.hero #fx, .hero .fallback { position:absolute; inset:0; width:100%; height:100%; display:block; }
-.hero .fallback { object-fit:cover; display:none; }
-.hero.no-gl #fx { display:none; }
-.hero.no-gl .fallback { display:block; }
-
-.hero::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
-  background:linear-gradient(90deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.35) 35%, rgba(0,0,0,0) 60%); }
-
-.hero .copy { position:absolute; z-index:2; left:clamp(20px,6vw,88px); bottom:clamp(40px,14vh,140px);
-  max-width:min(520px, 86vw); animation:rise .9s cubic-bezier(.2,.7,.2,1) both; }
-.hero h1 { font-size:clamp(2.2rem,6vw,4.4rem); line-height:1.04; font-weight:600; letter-spacing:-.025em; color:#fff; }
-.hero p { margin-top:16px; font-size:clamp(.95rem,1.6vw,1.1rem); line-height:1.5; color:var(--muted); max-width:34ch; }
-.hero .cta { display:inline-block; margin-top:28px; padding:13px 26px; border-radius:999px;
-  background:#fff; color:#000; font-weight:600; font-size:.95rem; text-decoration:none; }
-.hero .cta:hover { background:#e9e9e9; }
-.hero .cta:focus-visible { outline:2px solid #fff; outline-offset:3px; }
-
-@keyframes rise { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
-@media (max-width:700px) {
-  .hero::after { background:linear-gradient(0deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.45) 40%, rgba(0,0,0,0) 70%); }
-}
-
-/* CATALOG SHOWCASE */
-.showcase, #catalog { max-width:1180px; margin:0 auto; padding:48px 12px 90px; display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
-.msg { grid-column:1/-1; text-align:center; color:#a1a1aa; padding:40px 10px; }
-
-/* BENTO CARD */
-.tile-card { background:rgba(20,20,24,.92); border:1px solid #27272a; border-radius:20px; padding:6px; display:grid; gap:6px;
-  grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr auto;
-  grid-template-areas:"name name" "photo apps" "buy buy";
-  opacity:0; transform:translateX(90px);
-  transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s; }
-.tile-card.show { opacity:1; transform:none; }
-.tile-card.in-focus { border-color:#71717a; box-shadow:0 12px 28px rgba(0,0,0,.45); }
-.blk { border-radius:14px; padding:12px; min-width:0; }
-
-.b-name { grid-area:name; background:#1c1c21; display:flex; align-items:baseline; gap:10px; }
-.b-name .cat-num { font-size:11px; letter-spacing:1px; color:#a1a1aa; }
-.b-name h2 { font-size:1.15rem; font-weight:700; color:#fff; }
-
-.b-photo { grid-area:photo; padding:0; overflow:hidden; min-height:170px; position:relative; background:#151519; }
-.b-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.ph { position:absolute; inset:0; }
-.ph0 { background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.1) 39px 40px),repeating-linear-gradient(90deg,#3a3a42 0 39px,rgba(255,255,255,.1) 39px 40px); }
-.ph1 { background:linear-gradient(115deg,#34343c 0 30%,#26262c 45%,#3b3b44 60%,#202026 80%,#33333b); }
-.ph2 { background:conic-gradient(#2c2c33 25%,#3a3a43 0 50%,#2c2c33 0 75%,#3a3a43 0) 0 0/36px 36px; }
-
-.b-apps { grid-area:apps; cursor:pointer; background:linear-gradient(155deg,rgba(24,24,30,.9),rgba(45,55,72,.85)); display:flex; flex-direction:column; gap:10px; }
-.finish-badge { align-self:flex-start; font-size:.65rem; font-weight:700; letter-spacing:.7px; text-transform:uppercase; padding:3px 7px; border-radius:5px; background:rgba(255,255,255,.14); }
-.info-text { font-size:.82rem; line-height:1.45; }
-.price { margin-top:auto; border-top:1px solid rgba(255,255,255,.12); padding-top:8px; }
-.price b { display:block; font-size:1.05rem; color:#fbbf24; }
-.price small { font-size:.66rem; color:#a1a1aa; }
-
-.b-buy { grid-area:buy; border-radius:10px; padding:13px; text-align:center; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16); font-size:.9rem; font-weight:600; color:#e4e4e7; cursor:pointer; transition:.35s ease; }
-.tile-card.in-focus .b-buy { background:#25D366; color:#09090b; border-color:#25D366; font-weight:700; }
-
-/* MODAL */
-.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.82); display:flex; justify-content:center; align-items:center; padding:16px; z-index:1000; opacity:0; visibility:hidden; transition:opacity .25s,visibility .25s; }
-.modal-overlay.active { opacity:1; visibility:visible; }
-.modal-box { background:#16161a; border:1px solid #3f3f46; border-radius:22px; max-width:520px; width:100%; max-height:85vh; overflow-y:auto; padding:24px; transform:translateY(28px) scale(.97); transition:transform .3s cubic-bezier(.2,.7,.2,1); }
-.modal-overlay.active .modal-box { transform:none; }
-.close-btn { float:right; background:#27272a; border:none; color:#fff; width:32px; height:32px; border-radius:50%; font-size:18px; cursor:pointer; }
-.cat-num { font-size:10px; letter-spacing:1px; color:#a1a1aa; }
-.modal-box h2 { font-size:1.45rem; margin-bottom:12px; }
-.m-fin { display:flex; gap:8px; margin-bottom:10px; }
-.finish-pill { flex:1; background:#222227; color:#a1a1aa; border:1px solid #323238; padding:9px; border-radius:10px; font-size:.85rem; font-weight:600; cursor:pointer; transition:.25s; }
-.finish-pill.active { background:#fff; color:#09090b; border-color:#fff; }
-.m-note { font-size:.8rem; color:#a1a1aa; margin-bottom:12px; min-height:1.2em; }
-.spec-row { background:#101013; border:1px solid #27272a; padding:11px 13px; border-radius:11px; margin-bottom:9px; }
-.modal-overlay.active .spec-row { animation:rowIn .4s ease both; }
-@keyframes rowIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
-.spec-sub { font-weight:600; font-size:.9rem; }
-.spec-app { font-size:.82rem; color:#a1a1aa; margin-top:2px; }
-.buy-btn { display:block; width:100%; text-align:center; padding:13px; background:#25D366; color:#09090b; font-weight:700; border-radius:10px; text-decoration:none; margin-top:14px; }
-
-@media (prefers-reduced-motion:reduce) {
-  .hero .copy { animation:none; }
-  .tile-card { opacity:1; transform:none; transition:none; }
-  .modal-overlay.active .spec-row { animation:none; }
-  .modal-box,.modal-overlay { transition:none; }
-}
-</style>
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: #141418; border: 1px solid #3f3f46; border-radius: 18px; max-width: 460px; width: 100%; padding: 22px; position: relative; }
+    .close-btn { position: absolute; top: 14px; right: 14px; background: #27272a; color: #fff; border: none; border-radius: 8px; width: 32px; height: 32px; cursor: pointer; font-size: 1rem; }
+    .detail-list { list-style: none; margin: 14px 0 18px; display: grid; gap: 8px; font-size: 0.92rem; }
+    .detail-list strong { color: #e4e4e7; }
+    .wa-btn { display: inline-block; text-align: center; width: 100%; background: #25D366; color: #09090b; font-weight: 700; text-decoration: none; padding: 11px 16px; border-radius: 10px; }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Tile Catalog</h1>
+        <p style="font-size:0.85rem;color:#a1a1aa;">Tap any tile to view full size, colour, finish, and stock details</p>
+      </div>
+    </header>
 
-<div class="px px-glow" data-speed="0.08"></div>
-<div class="px px-grid" data-speed="0.16"></div>
-<div class="px px-shapes" data-speed="0.3">
-  <span style="top:30%;left:8%;width:64px;height:64px;transform:rotate(12deg)"></span>
-  <span style="top:46%;left:78%;width:96px;height:96px;transform:rotate(-8deg)"></span>
-  <span style="top:62%;left:22%;width:48px;height:48px;transform:rotate(30deg)"></span>
-  <span style="top:74%;left:62%;width:72px;height:72px;transform:rotate(-20deg)"></span>
-  <span style="top:38%;left:44%;width:40px;height:40px;transform:rotate(45deg)"></span>
-</div>
-
-<section class="hero" id="hero">
-  <canvas id="fx" aria-hidden="true"></canvas>
-  <img class="fallback" id="fallback" alt="Tile floor sample">
-  <div class="copy">
-    <h1>Tiles that shape your space</h1>
-    <p>Ceramic, vitrified, porcelain and more, with prices you can see before you ask.</p>
-    <a class="cta" href="#catalog">Explore collection</a>
+    <div class="filter-bar" id="filterBar"></div>
+    <div id="catalogContainer"></div>
   </div>
-</section>
 
-<section class="showcase" id="catalog"><p class="msg">Loading…</p></section>
-
-<div class="modal-overlay" id="categoryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target.id==='categoryModal') forceClose()">
-  <div class="modal-box">
-    <button class="close-btn" onclick="forceClose()" aria-label="Close">×</button>
-    <div class="cat-num">CATEGORY</div>
-    <h2 id="modalTitle">Tile Category</h2>
-    <div class="m-fin">
-      <button type="button" class="finish-pill" data-f="Glossy">Glossy</button>
-      <button type="button" class="finish-pill" data-f="Matte">Matte</button>
+  <div class="modal-backdrop" id="tileModal" onclick="handleBackdropClick(event)">
+    <div class="modal-box">
+      <button class="close-btn" onclick="closeModal()" aria-label="Close">✕</button>
+      <div id="modalContent"></div>
     </div>
-    <div class="m-note" id="modalNote"></div>
-    <div id="modalList"></div>
-    <a id="whatsappLink" href="#" target="_blank" rel="noopener" class="buy-btn">Enquiry on WhatsApp</a>
   </div>
-</div>
-<script type="text/plain" id="embeddedData">
-// ================== TILE CATALOG DATA ==================
-// Is file ko GitHub par edit karke "Commit changes" dabao, site apne aap update ho jaayegi.
-// Code (new.html / index.html) mein kuch badalne ki zaroorat nahi.
-//
-// Niyam:
-//  - "//" se shuru hone wali line ignore hoti hai.
-//  - Nayi category: "# Category Name"
-//  - Photo:  Image: ceramic.jpg   (photo GitHub par isi folder mein upload karo)
-//  - Price:  Price: 28-55         (per sq ft, rupaye mein; khaali chhodo to card par nahi dikhega)
-//  - Tile line:  Tile Naam | Application | Glossy   (teesra hissa Glossy ya Matte, optional)
-//  - Finish na likho to tile Glossy aur Matte dono mein dikhegi.
+    <script>
+    const FALLBACK_DATA = `PHONE=919999999999
+[CATEGORY=Vitrified Tiles]
+Carara Matte | GVT Matte | 600x1200 mm | Ivory Grey | GVT Matte | Matte | ₹48/sq.ft | In Stock
+Statuario Gold | PGVT | 800x1600 mm | White Gold | PGVT | Glossy | ₹65/sq.ft | In Stock`;
 
-Phone: 919999999999
+    let catalogData = { phone: "919999999999", categories: [] };
+    let activeCategory = "All";
 
-# Ceramic Tiles
-Image:
-Price:
-Applications: Bathroom, Kitchen, Living Room Walls, Bedroom Floors, Balcony, Elevation & Parking.
-Glossy: Glossy Finish: Bright shine aur easy-clean surface — kitchen aur bathroom walls ke liye best.
-Matte: Matte / Anti-Skid Finish: Better grip aur low glare — wet areas, balcony aur parking ke liye ideal.
-Glossy Tiles | Bathroom, Kitchen, Living Room Walls | Glossy
-Matte Tiles | Bathroom, Kitchen, Living Room Walls | Matte
-Digital Wall Tiles | Bathroom, Kitchen Walls, Accent Walls | Glossy
-Highlighter / Decor Tiles | Feature Walls, Kitchen Backsplash | Glossy
-Floor Tiles | Bedroom, Living Room, Low-Traffic Floors | Matte
-Anti-Skid Floor Tiles | Bathroom, Balcony, Wet Areas | Matte
-Elevation Tiles | Exterior Walls, Building Front Elevation | Matte
-Parking Tiles | Parking Areas, Driveways | Matte
-
-# Vitrified Tiles
-Image:
-Price:
-Applications: Living Rooms, Bedrooms, Showrooms, Shops, Hospitals, Offices, High-Traffic & Terraces.
-Glossy: Glossy / PGVT Finish: Mirror shine aur wide feel — living room aur showroom floors ke liye.
-Matte: Matte / GVT / Full-Body Finish: Heavy durability aur grip — commercial, offices aur terraces ke liye.
-PGVT (Polished Glazed Vitrified Tiles) | Living Room, Bedroom, Showroom Floors | Glossy
-GVT Glossy (Glazed Vitrified Tiles) | Living Room, Bedroom, Kitchen, Walls | Glossy
-GVT Matte (Glazed Vitrified Tiles) | Living Room, Bedroom, Kitchen, Walls | Matte
-Double Charge Vitrified Tiles | Commercial Areas, Shops, High-Traffic Floors | Glossy
-Full Body Vitrified Tiles | Showrooms, Hospitals, Offices, Heavy-Traffic Areas | Matte
-Soluble Salt / Nano Vitrified Tiles | Living Room, Bedroom, Budget-Friendly Flooring | Glossy
-Parking / Outdoor Vitrified Tiles | Parking, Driveways, Terraces, Balconies | Matte
-Wooden Plank (GVT) | Bedroom, Living Room, Wood-Look Flooring | Matte
-
-# Porcelain Tiles
-Image:
-Price:
-Applications: Showroom Floors, Kitchen, Bathroom, Balcony, Hospitals, Commercial & Garden Paths.
-Glossy: Polished / Glazed Porcelain: Dense low-porosity body ke saath rich shine.
-Matte: Matt / Outdoor Porcelain: Strong grip aur weather resistance — bath, balcony aur patio ke liye.
-Polished Porcelain | Living Room, Bedroom, Showroom Floors | Glossy
-Glazed Porcelain | Floors, Walls, Kitchen, Bathroom | Glossy
-Matt Porcelain | Bathroom, Balcony, Less-Slippery Floors | Matte
-Full Body Porcelain | Commercial Areas, Hospitals, High-Traffic Areas | Matte
-Outdoor Porcelain | Terrace, Patio, Garden Paths | Matte
-
-# Outdoor Tiles
-Image:
-Price:
-Applications: Parking, Driveways, Poolside, Balcony, Front Elevation, Cool Roof & Garden Paths.
-Glossy: Glazed / Cool-Reflective Surface: Clean look aur stain resistance.
-Matte: Matte / Anti-Skid / Paver Finish: Heavy load aur grip — parking, driveways aur poolside ke liye.
-Parking Tiles | Parking, Driveways | Matte
-Anti-Skid Tiles | Balcony, Terrace, Poolside | Matte
-Elevation Tiles | Front Elevation, Exterior Walls | Matte
-Cool Roof Tiles | Terrace, Rooftops (Heat Reduction) | Matte
-Paver Tiles | Garden Paths, Footpaths, Courtyards | Matte
-
-# Mosaic Tiles
-Image:
-Price:
-Applications: Swimming Pools, Kitchen Backsplash, Bathrooms, Spas, Accent Walls & Bars.
-Glossy: Glossy Glass / Metallic Mosaic: Light reflection aur depth — pools aur backsplash ke liye.
-Matte: Matte Stone / Ceramic Mosaic: Natural texture — spas aur bathrooms ke liye.
-Glass Mosaic | Swimming Pools, Bathrooms, Feature Walls | Glossy
-Ceramic Mosaic | Kitchen Backsplash, Bathrooms | Glossy
-Stone Mosaic | Accent Walls, Spas, Bathroom Floors | Matte
-Metallic Mosaic | Decorative Walls, Bars, Showrooms | Glossy
-
-# Subway Tiles
-Image:
-Price:
-Applications: Kitchen Backsplash, Modern Bathroom Walls, Classic Interiors & Accent Areas.
-Glossy: Glossy / Beveled Subway: Crisp classic reflection — kitchen backsplash ke liye.
-Matte: Matte / Colored Subway: Subtle modern warmth — kitchens aur accent walls ke liye.
-Glossy Subway | Kitchen Backsplash, Bathroom Walls | Glossy
-Matt Subway | Modern Kitchens, Bathroom Walls | Matte
-Beveled Subway | Classic Interiors, Backsplash | Glossy
-Colored Subway | Accent Walls, Feature Areas | Matte
-
-# Wooden Tiles
-Image:
-Price:
-Applications: Living Room & Bedroom Floors, Cafes, Restaurants, Farmhouses, Balconies & Terraces.
-Glossy: Satin / Rich Wood Finish: Polished wood look bina termite ki chinta ke.
-Matte: Matte / Rustic Wood Look: Natural grain feel — bedrooms, cafes aur balconies ke liye.
-Wooden Plank Porcelain | Living Room, Bedroom Floors | Matte
-Wooden Plank Ceramic | Walls, Light-Use Floors | Matte
-Rustic Wood Look | Cafes, Restaurants, Farmhouse Interiors | Matte
-Outdoor Wood Look | Balconies, Terraces | Matte
-
-# Large Format Tiles
-Image:
-Price:
-Applications: Premium Homes, Halls, Lobbies, Showrooms, Feature Walls & Kitchen Countertops.
-Glossy: Polished Large Format / Slabs: Minimal joints ke saath grand look — halls aur lobbies ke liye.
-Matte: Matte Large Format / Slabs: Calm architectural finish — modern spaces aur counters ke liye.
-Large Format Porcelain | Living Rooms, Showrooms, Commercial Spaces
-Slab Tiles | Feature Walls, Kitchen Countertops, Premium Flooring
-Polished Large Format | Halls, Lobbies, Premium Homes | Glossy
-Matt Large Format | Modern Interiors, Outdoor Areas | Matte
-
-# Decorative Tiles
-Image:
-Price:
-Applications: TV Unit Walls, Entrance Walls, Feature Walls, Industrial Interiors & Decorative Floors.
-Glossy: Glossy Highlighter / Murals: Eye-catching detail — focal walls ke liye.
-Matte: Matte Patterned / Cement / 3D: Tactile depth — accent walls aur studios ke liye.
-Highlighter / Border Tiles | Feature Walls, Kitchens, Bathrooms | Glossy
-Patterned / Printed Tiles | Accent Walls, Decorative Flooring | Matte
-Cement Look Tiles | Modern, Industrial Interiors | Matte
-3D / Textured Tiles | TV Unit Walls, Feature Walls | Matte
-Murals / Panels | Living Rooms, Entrance Walls | Glossy
-</script>
-<script>
-/* ===== Hero WebGL Settings ===== */
-const HERO_IMAGE = 'hero.jpg';        // put your tile photo in the same folder with this name
-const DOT_COLOR  = [1.0, 1.0, 1.0];   // white. Gold example: [0.83, 0.69, 0.36]
-const DOT_SIZE   = 9;                 // dot grid cell size in CSS pixels (smaller = finer dots)
-/* =============================== */
-
-const hero = document.getElementById('hero');
-const canvas = document.getElementById('fx');
-const fallbackImg = document.getElementById('fallback');
-const reduceMotionHero = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const VERT = `attribute vec2 p; varying vec2 vUv;
-void main(){ vUv = p*0.5+0.5; gl_Position = vec4(p,0.0,1.0); }`;
-
-const FRAG = `precision mediump float;
-varying vec2 vUv;
-uniform sampler2D uTex;
-uniform vec2 uRes, uImg;
-uniform float uTime, uMouse, uCell;
-uniform vec3 uDot;
-
-float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
-
-vec2 cover(vec2 uv){
-  float ra = uRes.x/uRes.y, ia = uImg.x/uImg.y;
-  vec2 s = ra > ia ? vec2(1.0, ia/ra) : vec2(ra/ia, 1.0);
-  return (uv-0.5)*s + 0.5;
-}
-
-void main(){
-  vec2 frag = vUv*uRes;
-  vec2 cell = floor(frag/uCell);
-  vec2 cuv  = (cell+0.5)*uCell/uRes;
-
-  vec3 img = texture2D(uTex, cover(vUv)).rgb;
-  vec3 cc  = texture2D(uTex, cover(cuv)).rgb;
-  float lum = dot(cc, vec3(0.299,0.587,0.114));
-
-  float edge = 0.55 + (uMouse-0.5)*0.12 + sin(vUv.y*6.0 + uTime*0.6)*0.02;
-  float m = smoothstep(edge-0.10, edge+0.10, vUv.x + h(cell)*0.12 - 0.06);
-
-  vec2 f = fract(frag/uCell) - 0.5;
-  float pulse = 0.5 + 0.5*sin(uTime*1.6 + cell.x*0.12 - cell.y*0.07 + h(cell)*6.28);
-  float r = (0.12 + 0.36*lum) * (0.65 + 0.35*pulse);
-  float d = 1.0 - smoothstep(r-0.08, r, length(f));
-  vec3 dots = uDot * d * (0.4 + 0.6*lum + 0.3*pulse);
-
-  float mid = m*(1.0-m)*4.0;
-  vec3 blocky = mix(img, cc, smoothstep(0.0, 0.6, mid));
-
-  gl_FragColor = vec4(mix(blocky, dots, smoothstep(0.35, 0.9, m)), 1.0);
-}`;
-
-function placeholderTiles(){
-  const c = document.createElement('canvas'); c.width = 1400; c.height = 900;
-  const g = c.getContext('2d'), n = 140;
-  g.fillStyle = '#6b6258'; g.fillRect(0,0,c.width,c.height);
-  for (let y=0; y<c.height; y+=n) for (let x=0; x<c.width; x+=n) {
-    const t = 200 + Math.random()*40;
-    const gr = g.createLinearGradient(x,y,x+n,y+n);
-    gr.addColorStop(0, `rgb(${t},${t-14},${t-34})`);
-    gr.addColorStop(1, `rgb(${t-30},${t-42},${t-60})`);
-    g.fillStyle = gr; g.fillRect(x+3,y+3,n-6,n-6);
-    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.2; g.beginPath();
-    const sx = x+Math.random()*n, sy = y+Math.random()*n;
-    g.moveTo(sx,y+3); g.bezierCurveTo(x+n*.3,sy,x+n*.7,sy,x+n-3,y+Math.random()*n); g.stroke();
-  }
-  return c;
-}
-
-function useFallback(src){
-  fallbackImg.src = src;
-  hero.classList.add('no-gl');
-}
-
-function start(source, w, h, fallbackSrc){
-  const gl = canvas.getContext('webgl', { antialias:false, alpha:false });
-  if (!gl) return useFallback(fallbackSrc);
-
-  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); return s; };
-  const prog = gl.createProgram();
-  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return useFallback(fallbackSrc);
-  gl.useProgram(prog);
-
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, 'p');
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-  const tex = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source); }
-  catch (e) { return useFallback(fallbackSrc); }
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-  const U = n => gl.getUniformLocation(prog, n);
-  const uRes=U('uRes'), uImg=U('uImg'), uTime=U('uTime'), uMouse=U('uMouse'), uCell=U('uCell'), uDot=U('uDot');
-  gl.uniform2f(uImg, w, h);
-  gl.uniform3f(uDot, ...DOT_COLOR);
-
-  let dpr = 1;
-  function resize(){
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width  = Math.round(canvas.clientWidth  * dpr);
-    canvas.height = Math.round(canvas.clientHeight * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uCell, DOT_SIZE * dpr);
-  }
-  resize();
-  addEventListener('resize', () => { resize(); draw(last); });
-
-  let mouse = 0.5, target = 0.5;
-  addEventListener('pointermove', e => { target = e.clientX / innerWidth; }, { passive:true });
-
-  let last = 0;
-  function draw(t){
-    mouse += (target - mouse) * 0.06;
-    gl.uniform1f(uTime, t / 1000);
-    gl.uniform1f(uMouse, mouse);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  }
-
-  if (reduceMotionHero) { draw(0); return; }
-
-  let frames = 0, prev = 0, total = 0;
-  function loop(t){
-    last = t;
-    if (prev) { frames++; if (frames > 10) total += t - prev; }
-    prev = t;
-    if (frames === 100 && total / 90 > 45) { return useFallback(fallbackSrc); }
-    draw(t);
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
-}
-
-const im = new Image();
-im.onload  = () => start(im, im.naturalWidth, im.naturalHeight, im.src);
-im.onerror = () => { const c = placeholderTiles(); start(c, c.width, c.height, c.toDataURL('image/jpeg', .85)); };
-im.src = HERO_IMAGE;
-</script>
-
-<script>
-let PHONE = "919999999999"; // asli number data.txt ki "Phone:" line se aata hai
-let categories = [];
-let modalIdx = 0, modalFinish = null;
-
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
-
-// data.txt padhna
-function parseData(text) {
-  const cats = []; let cur = null;
-  text.split(/\r?\n/).forEach(raw => {
-    const line = raw.trim();
-    if (!line || line.startsWith("//")) return;
-    if (line.startsWith("#")) { cur = { title: line.replace(/^#+\s*/, ""), image:"", price:"", all:"", glossy:"", matte:"", items:[] }; cats.push(cur); return; }
-    const m = line.match(/^(Phone|Image|Price|Applications|Glossy|Matte):\s*(.*)$/i);
-    if (m) {
-      const k = m[1].toLowerCase(), v = m[2].trim();
-      if (k === "phone") { if (v) PHONE = v.replace(/\D/g, ""); }
-      else if (cur) { cur[k === "applications" ? "all" : k] = v; }
-      return;
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
-    if (cur && line.includes("|")) {
-      const p = line.split("|").map(s => s.trim());
-      const f = (p[2] || "").toLowerCase();
-      cur.items.push({ name:p[0], app:p[1] || "", finish: f === "glossy" ? "Glossy" : f === "matte" ? "Matte" : "" });
+
+    function parseCatalogData(text) {
+      let phone = "919999999999";
+      const categories = [];
+      let currentCat = null;
+
+      text.split(/\r?\n/).forEach(raw => {
+        const line = raw.trim();
+        if (!line) return;
+
+        if (line.startsWith("PHONE=")) {
+          const p = line.replace("PHONE=", "").trim();
+          if (p) phone = p;
+          return;
+        }
+
+        const catMatch = line.match(/^\[CATEGORY=(.+)\]$/i);
+        if (catMatch) {
+          currentCat = { name: catMatch[1].trim(), items: [] };
+          categories.push(currentCat);
+          return;
+        }
+
+        if (!currentCat) return;
+
+        const parts = line.split("|").map(p => p.trim());
+        if (!parts[0]) return;
+
+        const rawStock = (parts[7] || "In Stock").toLowerCase();
+        const isOut = rawStock.includes("out");
+
+        currentCat.items.push({
+          category: currentCat.name,
+          name: parts[0],
+          subCategory: parts[1] || "General",
+          size: parts[2] || "Standard",
+          colour: parts[3] || "Natural",
+          application: parts[4] || parts[1] || "Floor & Wall",
+          finish: parts[5] || "Matte",
+          price: parts[6] || "On Request",
+          stock: isOut ? "Out of Stock" : "In Stock",
+          inStock: !isOut
+        });
+      });
+
+      return { phone, categories };
     }
-  });
-  return cats;
-}
 
-function priceHtml(v) {
-  if (!v) return "";
-  const r = v.match(/(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/), one = v.match(/\d+(?:\.\d+)?/);
-  const main = r ? `₹${r[1]} – ₹${r[2]} / sq ft` : one ? `From ₹${one[0]} / sq ft` : esc(v);
-  return `<div class="price"><b>${main}</b><small>Approx. — size aur brand ke hisaab se badalta hai</small></div>`;
-}
-
-function render() {
-  const el = document.getElementById("catalog");
-  if (!categories.length) { el.innerHTML = `<p class="msg">Koi category nahi mili. data.txt check karein.</p>`; return; }
-  el.innerHTML = categories.map((c, i) => `
-    <div class="tile-card" data-cat="${i}">
-      <div class="blk b-name"><span class="cat-num">${String(i + 1).padStart(2, "0")}</span><h2>${esc(c.title)}</h2></div>
-      <div class="blk b-photo" onclick="openModal(${i})">
-        <div class="ph ph${i % 3}"></div>
-        ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.title)}" loading="lazy" onerror="this.remove()">` : ""}
-      </div>
-      <div class="blk b-apps" onclick="openModal(${i})">
-        <span class="finish-badge">Applications</span>
-        <p class="info-text">${esc(c.all)}</p>
-        ${priceHtml(c.price)}
-      </div>
-      <div class="blk b-buy" onclick="openModal(${i})">Details &amp; Enquiry →</div>
-    </div>`).join("");
-
-  const cards = document.querySelectorAll(".tile-card");
-  const reveal = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("show"); reveal.unobserve(e.target); } }), { threshold: 0.12 });
-  cards.forEach(c => reveal.observe(c));
-  handleScrollEffects();
-}
-
-const heroArrow = document.getElementById("heroArrow");
-const layers = document.querySelectorAll(".px");
-function handleScrollEffects() {
-  const y = window.scrollY, center = window.innerHeight / 2;
-  layers.forEach(l => { l.style.transform = `translateY(${-y * l.dataset.speed}px)`; });
-  if (heroArrow) heroArrow.classList.toggle("stopped", y > 40);
-  const cards = document.querySelectorAll(".tile-card");
-  let closest = null, minDist = Infinity;
-  cards.forEach(card => {
-    const r = card.getBoundingClientRect();
-    if (r.bottom > 0 && r.top < window.innerHeight) {
-      const d = Math.abs(center - (r.top + r.height / 2));
-      if (d < minDist) { minDist = d; closest = card; }
+    function renderFilters() {
+      const bar = document.getElementById("filterBar");
+      const names = ["All", ...catalogData.categories.map(c => c.name)];
+      bar.innerHTML = names.map(name => `
+        <button class="filter-btn ${activeCategory === name ? "active" : ""}" onclick="selectCategory('${escapeHtml(name)}')">
+          ${escapeHtml(name)}
+        </button>
+      `).join("");
     }
-  });
-  cards.forEach(card => card.classList.toggle("in-focus", card === closest && y > 60));
-}
-window.addEventListener("scroll", handleScrollEffects, { passive: true });
 
-// Modal: Glossy / Matte yahin chunte hain
-function fillModal() {
-  const d = categories[modalIdx], f = modalFinish;
-  document.querySelectorAll(".m-fin .finish-pill").forEach(b => b.classList.toggle("active", b.dataset.f === f));
-  document.getElementById("modalNote").textContent = f === "Glossy" ? d.glossy : f === "Matte" ? d.matte : "";
-  const list = d.items.filter(it => !f || !it.finish || it.finish === f);
-  document.getElementById("modalList").innerHTML = list.map((it, n) => `
-    <div class="spec-row" style="animation-delay:${n * 55}ms">
-      <div class="spec-sub">${esc(it.name)}</div>
-      <div class="spec-app">Application: ${esc(it.app)}</div>
-    </div>`).join("");
-  const msg = encodeURIComponent(`Hi, mujhe ${d.title}${f ? " (" + f + ")" : ""} ke catalog aur rates ki jankari chahiye.`);
-  document.getElementById("whatsappLink").href = `https://wa.me/${PHONE}?text=${msg}`;
-}
-document.querySelectorAll(".m-fin .finish-pill").forEach(b => b.addEventListener("click", () => {
-  modalFinish = modalFinish === b.dataset.f ? null : b.dataset.f;
-  fillModal();
-}));
+    function selectCategory(name) {
+      activeCategory = name;
+      renderFilters();
+      renderCatalog();
+    }
 
-function openModal(idx) {
-  modalIdx = idx; modalFinish = null;
-  document.getElementById("modalTitle").innerText = categories[idx].title;
-  fillModal();
-  document.getElementById("categoryModal").classList.add("active");
-  document.body.classList.add("lock");
-}
-function forceClose() {
-  document.getElementById("categoryModal").classList.remove("active");
-  document.body.classList.remove("lock");
-}
-document.addEventListener("keydown", e => { if (e.key === "Escape") forceClose(); });
+    function renderCatalog() {
+      const container = document.getElementById("catalogContainer");
+      const visibleCats = activeCategory === "All"
+        ? catalogData.categories
+        : catalogData.categories.filter(c => c.name === activeCategory);
 
-// data.txt load (cache se bachne ke liye timestamp). Na mile to page ke andar wali copy chalegi.
-function useEmbedded() {
-  categories = parseData(document.getElementById("embeddedData").textContent);
-  render();
-}
-try {
-  fetch("data.txt?v=" + Date.now())
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(t => { const c = parseData(t); if (!c.length) throw new Error("empty"); categories = c; render(); })
-    .catch(useEmbedded);
-} catch (e) { useEmbedded(); }
-</script>
+      if (!visibleCats.length) {
+        container.innerHTML = `<p style="color:#a1a1aa;">No tiles found in this category.</p>`;
+        return;
+      }
+
+      container.innerHTML = visibleCats.map((cat, cIdx) => {
+        const cardsHtml = cat.items.map((item, iIdx) => {
+          const badgeClass = item.inStock ? "in-stock" : "out-stock";
+          return `
+            <div class="tile-card" onclick="openModal(${cIdx}, ${iIdx})">
+              <div class="tile-name">${escapeHtml(item.name)}</div>
+              <div class="tile-sub">${escapeHtml(item.subCategory)}</div>
+              <div class="meta-line">Size: ${escapeHtml(item.size)}</div>
+              <div class="meta-line">Colour: ${escapeHtml(item.colour)}</div>
+              <div class="meta-line">Finish: ${escapeHtml(item.finish)}</div>
+              <div class="card-footer">
+                <span class="price">${escapeHtml(item.price)}</span>
+                <span class="badge ${badgeClass}">${escapeHtml(item.stock)}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <section class="cat-section">
+            <h2 class="cat-title">${escapeHtml(cat.name)}</h2>
+            <div class="grid">${cardsHtml}</div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function openModal(cIdx, iIdx) {
+      const visibleCats = activeCategory === "All"
+        ? catalogData.categories
+        : catalogData.categories.filter(c => c.name === activeCategory);
+      const item = visibleCats[cIdx]?.items[iIdx];
+      if (!item) return;
+
+      const badgeClass = item.inStock ? "in-stock" : "out-stock";
+      const waMsg = encodeURIComponent(
+        `Hello, I would like to enquire about *${item.name}* (${item.category} - ${item.subCategory}, Size: ${item.size}, Colour: ${item.colour}, Finish: ${item.finish}, Price: ${item.price}).`
+      );
+      const waHref = `https://wa.me/${catalogData.phone.replace(/\D/g, "")}?text=${waMsg}`;
+
+      document.getElementById("modalContent").innerHTML = `
+        <h2 style="font-size:1.3rem;margin-bottom:6px;">${escapeHtml(item.name)}</h2>
+        <span class="badge ${badgeClass}">${escapeHtml(item.stock)}</span>
+        <ul class="detail-list">
+          <li><strong>Category:</strong> ${escapeHtml(item.category)}</li>
+          <li><strong>Sub-category:</strong> ${escapeHtml(item.subCategory)}</li>
+          <li><strong>Size:</strong> ${escapeHtml(item.size)}</li>
+          <li><strong>Colour:</strong> ${escapeHtml(item.colour)}</li>
+          <li><strong>Application:</strong> ${escapeHtml(item.application)}</li>
+          <li><strong>Finish:</strong> ${escapeHtml(item.finish)}</li>
+          <li><strong>Price:</strong> ${escapeHtml(item.price)}</li>
+        </ul>
+        <a class="wa-btn" href="${waHref}" target="_blank" rel="noopener">Enquire on WhatsApp</a>
+      `;
+
+      document.getElementById("tileModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("tileModal").classList.remove("open");
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === "tileModal") closeModal();
+    }
+
+    async function initCatalog() {
+      try {
+        const res = await fetch("./data.txt?t=" + Date.now());
+        if (!res.ok) throw new Error("data.txt not found");
+        const txt = await res.text();
+        catalogData = parseCatalogData(txt.trim() ? txt : FALLBACK_DATA);
+      } catch {
+        catalogData = parseCatalogData(FALLBACK_DATA);
+      }
+      renderFilters();
+      renderCatalog();
+    }
+
+    initCatalog();
+  </script>
 </body>
 </html>
