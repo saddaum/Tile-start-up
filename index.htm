@@ -49,7 +49,7 @@ body.lock { overflow:hidden; }
 .showcase, #catalog { max-width:1180px; margin:0 auto; padding:48px 12px 90px; display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
 .msg { grid-column:1/-1; text-align:center; color:#a1a1aa; padding:40px 10px; }
 
-/* BENTO CARD: naam upar | left photo, right applications + price | neeche rectangle button */
+/* BENTO CARD */
 .tile-card { background:rgba(20,20,24,.92); border:1px solid #27272a; border-radius:20px; padding:6px; display:grid; gap:6px;
   grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr auto;
   grid-template-areas:"name name" "photo apps" "buy buy";
@@ -145,7 +145,6 @@ body.lock { overflow:hidden; }
     <a id="whatsappLink" href="#" target="_blank" rel="noopener" class="buy-btn">Enquiry on WhatsApp</a>
   </div>
 </div>
-
 <script type="text/plain" id="embeddedData">
 // ================== TILE CATALOG DATA ==================
 // Is file ko GitHub par edit karke "Commit changes" dabao, site apne aap update ho jaayegi.
@@ -271,7 +270,6 @@ Cement Look Tiles | Modern, Industrial Interiors | Matte
 3D / Textured Tiles | TV Unit Walls, Feature Walls | Matte
 Murals / Panels | Living Rooms, Entrance Walls | Glossy
 </script>
-
 <script>
 /* ===== Hero WebGL Settings ===== */
 const HERO_IMAGE = 'hero.jpg';        // put your tile photo in the same folder with this name
@@ -362,5 +360,192 @@ function start(source, w, h, fallbackSrc){
 
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float3
-  
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source); }
+  catch (e) { return useFallback(fallbackSrc); }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  const U = n => gl.getUniformLocation(prog, n);
+  const uRes=U('uRes'), uImg=U('uImg'), uTime=U('uTime'), uMouse=U('uMouse'), uCell=U('uCell'), uDot=U('uDot');
+  gl.uniform2f(uImg, w, h);
+  gl.uniform3f(uDot, ...DOT_COLOR);
+
+  let dpr = 1;
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = Math.round(canvas.clientWidth  * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uCell, DOT_SIZE * dpr);
+  }
+  resize();
+  addEventListener('resize', () => { resize(); draw(last); });
+
+  let mouse = 0.5, target = 0.5;
+  addEventListener('pointermove', e => { target = e.clientX / innerWidth; }, { passive:true });
+
+  let last = 0;
+  function draw(t){
+    mouse += (target - mouse) * 0.06;
+    gl.uniform1f(uTime, t / 1000);
+    gl.uniform1f(uMouse, mouse);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  if (reduceMotionHero) { draw(0); return; }
+
+  let frames = 0, prev = 0, total = 0;
+  function loop(t){
+    last = t;
+    if (prev) { frames++; if (frames > 10) total += t - prev; }
+    prev = t;
+    if (frames === 100 && total / 90 > 45) { return useFallback(fallbackSrc); }
+    draw(t);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+const im = new Image();
+im.onload  = () => start(im, im.naturalWidth, im.naturalHeight, im.src);
+im.onerror = () => { const c = placeholderTiles(); start(c, c.width, c.height, c.toDataURL('image/jpeg', .85)); };
+im.src = HERO_IMAGE;
+</script>
+
+<script>
+let PHONE = "919999999999"; // asli number data.txt ki "Phone:" line se aata hai
+let categories = [];
+let modalIdx = 0, modalFinish = null;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+// data.txt padhna
+function parseData(text) {
+  const cats = []; let cur = null;
+  text.split(/\r?\n/).forEach(raw => {
+    const line = raw.trim();
+    if (!line || line.startsWith("//")) return;
+    if (line.startsWith("#")) { cur = { title: line.replace(/^#+\s*/, ""), image:"", price:"", all:"", glossy:"", matte:"", items:[] }; cats.push(cur); return; }
+    const m = line.match(/^(Phone|Image|Price|Applications|Glossy|Matte):\s*(.*)$/i);
+    if (m) {
+      const k = m[1].toLowerCase(), v = m[2].trim();
+      if (k === "phone") { if (v) PHONE = v.replace(/\D/g, ""); }
+      else if (cur) { cur[k === "applications" ? "all" : k] = v; }
+      return;
+    }
+    if (cur && line.includes("|")) {
+      const p = line.split("|").map(s => s.trim());
+      const f = (p[2] || "").toLowerCase();
+      cur.items.push({ name:p[0], app:p[1] || "", finish: f === "glossy" ? "Glossy" : f === "matte" ? "Matte" : "" });
+    }
+  });
+  return cats;
+}
+
+function priceHtml(v) {
+  if (!v) return "";
+  const r = v.match(/(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/), one = v.match(/\d+(?:\.\d+)?/);
+  const main = r ? `₹${r[1]} – ₹${r[2]} / sq ft` : one ? `From ₹${one[0]} / sq ft` : esc(v);
+  return `<div class="price"><b>${main}</b><small>Approx. — size aur brand ke hisaab se badalta hai</small></div>`;
+}
+
+function render() {
+  const el = document.getElementById("catalog");
+  if (!categories.length) { el.innerHTML = `<p class="msg">Koi category nahi mili. data.txt check karein.</p>`; return; }
+  el.innerHTML = categories.map((c, i) => `
+    <div class="tile-card" data-cat="${i}">
+      <div class="blk b-name"><span class="cat-num">${String(i + 1).padStart(2, "0")}</span><h2>${esc(c.title)}</h2></div>
+      <div class="blk b-photo" onclick="openModal(${i})">
+        <div class="ph ph${i % 3}"></div>
+        ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.title)}" loading="lazy" onerror="this.remove()">` : ""}
+      </div>
+      <div class="blk b-apps" onclick="openModal(${i})">
+        <span class="finish-badge">Applications</span>
+        <p class="info-text">${esc(c.all)}</p>
+        ${priceHtml(c.price)}
+      </div>
+      <div class="blk b-buy" onclick="openModal(${i})">Details &amp; Enquiry →</div>
+    </div>`).join("");
+
+  const cards = document.querySelectorAll(".tile-card");
+  const reveal = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("show"); reveal.unobserve(e.target); } }), { threshold: 0.12 });
+  cards.forEach(c => reveal.observe(c));
+  handleScrollEffects();
+}
+
+const heroArrow = document.getElementById("heroArrow");
+const layers = document.querySelectorAll(".px");
+function handleScrollEffects() {
+  const y = window.scrollY, center = window.innerHeight / 2;
+  layers.forEach(l => { l.style.transform = `translateY(${-y * l.dataset.speed}px)`; });
+  if (heroArrow) heroArrow.classList.toggle("stopped", y > 40);
+  const cards = document.querySelectorAll(".tile-card");
+  let closest = null, minDist = Infinity;
+  cards.forEach(card => {
+    const r = card.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < window.innerHeight) {
+      const d = Math.abs(center - (r.top + r.height / 2));
+      if (d < minDist) { minDist = d; closest = card; }
+    }
+  });
+  cards.forEach(card => card.classList.toggle("in-focus", card === closest && y > 60));
+}
+window.addEventListener("scroll", handleScrollEffects, { passive: true });
+
+// Modal: Glossy / Matte yahin chunte hain
+function fillModal() {
+  const d = categories[modalIdx], f = modalFinish;
+  document.querySelectorAll(".m-fin .finish-pill").forEach(b => b.classList.toggle("active", b.dataset.f === f));
+  document.getElementById("modalNote").textContent = f === "Glossy" ? d.glossy : f === "Matte" ? d.matte : "";
+  const list = d.items.filter(it => !f || !it.finish || it.finish === f);
+  document.getElementById("modalList").innerHTML = list.map((it, n) => `
+    <div class="spec-row" style="animation-delay:${n * 55}ms">
+      <div class="spec-sub">${esc(it.name)}</div>
+      <div class="spec-app">Application: ${esc(it.app)}</div>
+    </div>`).join("");
+  const msg = encodeURIComponent(`Hi, mujhe ${d.title}${f ? " (" + f + ")" : ""} ke catalog aur rates ki jankari chahiye.`);
+  document.getElementById("whatsappLink").href = `https://wa.me/${PHONE}?text=${msg}`;
+}
+document.querySelectorAll(".m-fin .finish-pill").forEach(b => b.addEventListener("click", () => {
+  modalFinish = modalFinish === b.dataset.f ? null : b.dataset.f;
+  fillModal();
+}));
+
+function openModal(idx) {
+  modalIdx = idx; modalFinish = null;
+  document.getElementById("modalTitle").innerText = categories[idx].title;
+  fillModal();
+  document.getElementById("categoryModal").classList.add("active");
+  document.body.classList.add("lock");
+}
+function forceClose() {
+  document.getElementById("categoryModal").classList.remove("active");
+  document.body.classList.remove("lock");
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") forceClose(); });
+
+// data.txt load (cache se bachne ke liye timestamp). Na mile to page ke andar wali copy chalegi.
+function useEmbedded() {
+  categories = parseData(document.getElementById("embeddedData").textContent);
+  render();
+}
+try {
+  fetch("data.txt?v=" + Date.now())
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => { const c = parseData(t); if (!c.length) throw new Error("empty"); categories = c; render(); })
+    .catch(useEmbedded);
+} catch (e) { useEmbedded(); }
+</script>
+</body>
+</html>
