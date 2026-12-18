@@ -25,6 +25,7 @@ body.lock { overflow:hidden; }
 .brand-tag { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#a1a1aa; margin-bottom:10px; }
 .hero h1 { font-size:clamp(2rem,5.5vw,3.5rem); font-weight:700; letter-spacing:-1px; max-width:760px; margin-bottom:12px; background:linear-gradient(180deg,#fff,#a1a1aa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
 .hero p { font-size:1rem; color:#a1a1aa; max-width:520px; }
+  
 .scroll-arrow { position:absolute; bottom:28px; display:flex; flex-direction:column; align-items:center; gap:4px; text-decoration:none; color:#fff; animation:bounceArrow 1.5s infinite ease-in-out; transition:opacity .3s; }
 .scroll-arrow.stopped { animation:none; opacity:.45; }
 .scroll-arrow span { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#a1a1aa; }
@@ -43,7 +44,7 @@ body.lock { overflow:hidden; }
 .tile-card.show { opacity:1; transform:none; }
 .tile-card.in-focus { border-color:#71717a; box-shadow:0 12px 28px rgba(0,0,0,.45); }
 .blk { border-radius:14px; padding:12px; min-width:0; }
-
+.calc-link { display:inline-block; margin-top:18px; padding:12px 22px; border-radius:12px; background:#fff; color:#09090b; font-weight:700; text-decoration:none; }
 .b-name { grid-area:name; background:#1c1c21; display:flex; align-items:baseline; gap:10px; }
 .b-name .cat-num { font-size:11px; letter-spacing:1px; color:#a1a1aa; }
 .b-name h2 { font-size:1.15rem; font-weight:700; color:#fff; }
@@ -107,6 +108,7 @@ body.lock { overflow:hidden; }
   <div class="brand-tag">CURATED TILE ARCHITECTURE • MORBI & BHIWANDI</div>
   <h1>Har Surface Ke Liye Complete Tile Range.</h1>
   <p>Category aur finish chunein — har application ke liye seedhi jankari.</p>
+  <a href="Calculator.html" class="calc-link">🧮 Tile Calculator</a>
   <a href="#catalog" class="scroll-arrow" id="heroArrow">
     <span>Scroll</span>
     <div class="arrow-circle">↓</div>
