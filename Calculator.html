@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tile Calculator 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#E6ECEE;--panel:#F7F9F9;--ink:#15252C;--muted:#5B6D74;--line:#C5D0D4;--accent:#E8590C;--accent-ink:#fff;--view:#D5DFE2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F181C;--panel:#18252A;--ink:#E7EEF0;--muted:#93A5AC;--line:#2B3C43;--view:#142126}}
+:root[data-theme="dark"]{--bg:#0F181C;--panel:#18252A;--ink:#E7EEF0;--muted:#93A5AC;--line:#2B3C43;--view:#142126}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Barlow,system-ui,sans-serif}
+.app{display:grid;grid-template-columns:1fr;max-width:1200px;margin:0 auto}
+#view{position:relative;height:44vh;min-height:280px;background:var(--view);touch-action:none;cursor:grab}
+#view canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--muted);pointer-events:none}
+.side{padding:16px}
+h1{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px;letter-spacing:.2px}
+h2{font:600 18px/1.1 "Barlow Condensed",sans-serif;margin:22px 0 10px}
+.big{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--accent);padding:12px 14px;border-radius:6px}
+.big b{font:700 64px/1 "Barlow Condensed",sans-serif;color:var(--accent)}
+.big span{font-size:18px;margin-left:6px}
+.big small{display:block;color:var(--muted);margin-top:4px}
+.rows{margin:10px 0 0;padding:0}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.rows dt{color:var(--muted)} .rows dd{margin:0;font-weight:500;text-align:right}
+.warn{margin:10px 0 0;padding:8px 10px;border-radius:6px;background:#FFE9D6;color:#7A2E00;font-size:14px}
+:root[data-theme="dark"] .warn{background:#3A2210;color:#FFC9A0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .warn{background:#3A2210;color:#FFC9A0}}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.g2{grid-template-columns:1fr 1fr}
+label{display:block;font-size:14px;color:var(--muted)}
+input,select{width:100%;margin-top:4px;padding:11px 10px;font:500 18px Barlow,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.chk{display:flex;align-items:center;gap:10px;margin:10px 0 0;color:var(--ink);font-size:16px}
+.chk input{width:22px;height:22px;margin:0}
+button{margin-top:12px;width:100%;padding:13px;font:600 18px "Barlow Condensed",sans-serif;background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;cursor:pointer}
+.list{margin:12px 0 0;padding:10px;border:1px dashed var(--line);border-radius:6px;font-weight:500}
+.op{border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:10px;background:var(--panel)}
+.op .grid{margin-top:8px}
+.oph{display:flex;justify-content:space-between;align-items:center}
+.op select,.op input{font-size:16px;padding:9px 8px}
+button.sec{background:transparent;color:var(--ink);border:2px solid var(--accent);margin-top:0}
+button.x{width:auto;margin:0;padding:6px 10px;font-size:15px;background:transparent;color:var(--muted);border:1px solid var(--line)}
+.zoom{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:30px;height:30px;margin:0;padding:0;font-size:16px;line-height:1;border-radius:50%;opacity:.85}
+input[type=color]{padding:2px;height:44px}
+[hidden]{display:none!important}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:6px 0 8px}
+.stick .big{padding:6px 12px}.stick .big b{font-size:40px}.stick .big span{font-size:16px}
+.tabs{display:flex;gap:6px;margin-top:8px}
+.tabs button{flex:1;margin:0;padding:9px 2px;font-size:17px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.tabs button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn{display:block;margin-top:12px;padding:12px;font:600 18px "Barlow Condensed",sans-serif;text-align:center;border:2px solid var(--accent);color:var(--ink);border-radius:6px;text-decoration:none}
+.mut{color:var(--muted);font-size:14px;margin:8px 0 0}
+details.op summary{cursor:pointer;font-weight:500;padding:4px 0}
+.grp{font:600 16px "Barlow Condensed",sans-serif;color:var(--muted);margin:14px 0 6px}
+.op>input{font-weight:600;margin:0 0 6px}
+.qonly{display:none}
+@media print{#view,.tabs,button,.btn,.mut,.pane{display:none!important}.pane[data-p=res]{display:block!important}.app{display:block}.stick{position:static}body::before{display:none}.qonly{display:block}}
+@media (min-width:900px){
+.app{grid-template-columns:1fr 440px;min-height:100vh}
+#view{position:sticky;top:0;height:100vh}
+.side{overflow:auto}
+}
+</style>
+</head>
+<body>
+<main class="app">
+<div id="view"><div class="hint">Drag to rotate, pinch to zoom. Tap a door or window, then drag it to any wall. Drag the orange dot to resize.</div><div class="zoom"><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zr" type="button" aria-label="Reset view">↺</button><button id="zu" type="button" aria-label="Undo">↶</button></div></div>
+<section class="side">
+<h1>Tile calculator</h1>
+<div class="stick"><div class="big"><b id="tot">0</b><span>boxes to buy</span><small id="cost"></small></div>
+<nav class="tabs" id="tabs"></nav></div><div class="pane" data-p="res"><div id="qhead" class="qonly"></div><dl class="rows" id="rows"></dl>
+<div id="warn"></div>
+<div class="list" id="list"></div>
+<button id="copy" type="button">Copy shopping list</button><a id="wa" class="btn" target="_blank" rel="noopener">Share on WhatsApp</a><p class="mut">For a PDF quote, use Export, then PDF. It prints this Result tab with the room name and address.</p>
+
+</div><div class="pane" data-p="room"><h2>Room (feet)</h2>
+<div class="grid">
+<label>Length<input id="L" type="number" step="0.5" min="2" value="13"></label>
+<label>Width<input id="W" type="number" step="0.5" min="2" value="10"></label>
+<label>Height<input id="H" type="number" step="0.5" min="3" value="9"></label></div><div class="grid g2" style="margin-top:10px"><label>Wall thickness (inch)<input id="tk" type="number" step="0.5" min="0" value="4"></label>
+</div>
+
+</div><div class="pane" data-p="floor"><h2>Floor</h2>
+<div class="grid g2">
+<label>Tile type<select id="ftt"></select></label><label>Tile size<select id="ft"></select></label>
+<label>Tiles per box<input id="fpc" type="number" min="1" value="4"></label>
+<label>Price per box<input id="fp" type="number" min="0" value="0"></label><label id="cfa" hidden>Tile width (mm)<input id="cfw" type="number" value="600"></label><label id="cfb" hidden>Tile height (mm)<input id="cfh" type="number" value="600"></label><label>Tile colour<input id="fc" type="color" value="#cbc4b6"></label><label>Tile look<select id="fl"><option value="plain">Plain</option><option value="marble">Marble</option><option value="granite">Granite</option><option value="terrazzo">Terrazzo</option><option value="stone">Stone</option><option value="geo">Geometric</option><option value="wood">Wood</option><option value="check">Checker</option></select></label><label>Finish<select id="ff"><option value="matt">Matt</option><option value="glossy">Glossy</option><option value="satin">Satin</option><option value="sugar">Sugar</option><option value="cement">Cement</option><option value="rustic">Rustic</option><option value="carving">Carving</option><option value="metallic">Metallic</option><option value="lappato">Lappato</option></select></label>
+</div>
+<label style="margin-top:10px">Skirting is made from<select id="skSrc"><option value="floor">Floor tile</option><option value="wall">Wall tile</option><option value="none">Other material (not tiled)</option></select></label>
+<div class="grid g2">
+<label>Skirting height (inch)<input id="sk" type="number" step="0.5" min="0" value="4"></label>
+<label>Waste %<input id="ws" type="number" min="0" max="40" value="10"></label>
+</div>
+
+</div><div class="pane" data-p="walls"><h2>Walls</h2>
+<div class="grid g2">
+<label>Tile type<select id="wtt"></select></label><label>Tile size<select id="wt"></select></label>
+<label>Tiles per box<input id="wpc" type="number" min="1" value="8"></label>
+<label>Price per box<input id="wp" type="number" min="0" value="0"></label><label id="cwa" hidden>Tile width (mm)<input id="cww" type="number" value="600"></label><label id="cwb" hidden>Tile height (mm)<input id="cwh" type="number" value="600"></label><label>Tile colour<input id="wc" type="color" value="#7fb4bf"></label><label>Tile look<select id="wl"><option value="plain">Plain</option><option value="marble">Marble</option><option value="granite">Granite</option><option value="terrazzo">Terrazzo</option><option value="stone">Stone</option><option value="geo">Geometric</option><option value="wood">Wood</option><option value="check">Checker</option></select></label><label>Finish<select id="wf"><option value="matt">Matt</option><option value="glossy">Glossy</option><option value="satin">Satin</option><option value="sugar">Sugar</option><option value="cement">Cement</option><option value="rustic">Rustic</option><option value="carving">Carving</option><option value="metallic">Metallic</option><option value="lappato">Lappato</option></select></label>
+<label>Tiled height (ft)<input id="th" type="number" step="0.5" min="0" value="9"></label>
+<label>Wall waste %<input id="ww" type="number" min="0" max="40" value="10"></label>
+</div>
+<div class="grid g2">
+<div style="grid-column:1/-1"><h2>Doors and windows</h2><div id="ops"></div></div>
+<button id="addD" type="button" class="sec">Add door</button><button id="addW" type="button" class="sec">Add window</button>
+</div>
+</div><div class="pane" data-p="save"><h2>Save this room</h2>
+<div class="grid g2"><label>Room name<input id="rn" type="text" placeholder="Master bathroom"></label><label>Address<input id="ra" type="text" placeholder="Flat, building, area"></label><label style="grid-column:1/-1">Project or client<input id="rp" type="text" placeholder="Sharma flat"></label></div>
+<button id="save" type="button">Save room</button>
+<h2>Saved rooms</h2><label>Search<input id="sq" type="search" placeholder="Name, address or project"></label><div id="saved" style="margin-top:10px"></div></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="calc1.js"></script>
+<script src="calc2.js"></script>
+</body>
+</html>
