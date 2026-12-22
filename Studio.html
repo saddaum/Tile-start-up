@@ -10,24 +10,38 @@ body{margin:0;background:#101418;color:#f4f4f4;font-family:Arial,sans-serif}
 header{padding:18px 22px;background:#171e24;border-bottom:1px solid #303b43;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .logo{font-size:21px;font-weight:bold;letter-spacing:2px}.logo span{color:#c6a77b}
 header small{color:#9caab3}
-main{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 70px)}
+main{display:grid;grid-template-columns:310px 1fr;min-height:calc(100vh - 70px)}
 aside{background:#171e24;padding:18px;border-right:1px solid #303b43;overflow-y:auto}
 h3{font-size:13px;color:#c6a77b;text-transform:uppercase;letter-spacing:1px;margin:20px 0 10px}
 label{display:block;font-size:12px;color:#b9c3ca;margin:12px 0 6px}
 input,select,button{width:100%;padding:11px;border-radius:7px;border:1px solid #394650;background:#222c34;color:#fff;font-size:14px}
-input[type=color]{height:42px;padding:4px}
+input[type=range]{padding:0;height:28px}
 input[type=file]{font-size:11px}
 button{cursor:pointer;background:#c6a77b;color:#171717;font-weight:bold;border:none;margin-top:10px}
 button:hover{background:#dfc49c}
 button.alt{background:#35434c;color:#fff}
+button.sw{height:42px;border:2px solid #394650;background:var(--c,#999);margin:0}
 .viewer{min-width:0;position:relative;background:#202a30;min-height:650px}
 #scene{position:absolute;inset:0;touch-action:none}
 #scene canvas{width:100%;height:100%;display:block}
-.hint{position:absolute;bottom:15px;left:15px;right:15px;max-width:360px;background:#101418cc;padding:10px 14px;border-radius:8px;color:#d3dce1;font-size:12px;pointer-events:none}
+.hint{position:absolute;bottom:15px;left:15px;right:15px;max-width:380px;background:#101418cc;padding:10px 14px;border-radius:8px;color:#d3dce1;font-size:12px;pointer-events:none}
 .top-controls{position:absolute;top:15px;right:15px;display:flex;gap:8px;z-index:2}
 .top-controls button{width:auto;padding:10px 14px;margin:0}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .note{font-size:11px;color:#8999a3;line-height:1.5}
+#selp{background:#222c34;border:1px solid #c6a77b;border-radius:9px;padding:6px 12px 12px;margin-top:12px}
+#cp{position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+#cp[hidden]{display:none}
+.cpbox{background:#171e24;border:1px solid #394650;border-radius:14px 14px 0 0;padding:16px;width:100%;max-width:420px}
+.cpbox canvas{width:100%;display:block;border-radius:6px;touch-action:none}
+#sv{height:170px;margin-bottom:10px}#hue{height:18px}
+.cpf{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.cpf label{margin:0;font-size:10px;text-align:center}.cpf input{padding:6px 2px;text-align:center;font-size:12px}
+.pv{display:flex;gap:8px;margin-top:10px;align-items:center}.pv div{flex:1;height:34px;border-radius:6px;border:1px solid #394650}
+.pv button{flex:1;margin:0;padding:8px}
+.swl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.swl i{width:26px;height:26px;border-radius:5px;border:1px solid #fff4;cursor:pointer}
 @media(max-width:800px){main{grid-template-columns:1fr}aside{border-right:none;border-bottom:1px solid #303b43}.viewer{height:65vh;min-height:400px}}
 </style>
 </head>
@@ -37,58 +51,68 @@ button.alt{background:#35434c;color:#fff}
 <aside>
 <h3>01. Choose your space</h3>
 <label for="roomType">Room type</label>
-<select id="roomType">
-<option value="living">Living Room</option><option value="bedroom">Bedroom</option><option value="kitchen">Kitchen</option><option value="bathroom">Bathroom</option><option value="driveway">Driveway / Parking</option><option value="balcony">Balcony / Terrace</option><option value="showroom">Tile Showroom</option><option value="porch">Porch / Pathway</option>
-</select>
+<select id="roomType"><option value="living">Living Room</option><option value="bedroom">Bedroom</option><option value="kitchen">Kitchen</option><option value="bathroom">Bathroom</option><option value="balcony">Balcony / Terrace</option><option value="porch">Porch / Entrance</option><option value="driveway">Driveway / Parking</option></select>
 <h3>02. Room dimensions</h3>
 <div class="row">
 <div><label for="length">Length (feet)</label><input id="length" type="number" value="16" min="4" max="100"></div>
 <div><label for="width">Width (feet)</label><input id="width" type="number" value="12" min="4" max="100"></div>
 </div>
-<label for="height">Wall height (feet)</label>
-<input id="height" type="number" value="10" min="5" max="30">
+<label for="height">Wall height (feet)</label><input id="height" type="number" value="10" min="3" max="30">
 <h3>03. Floor tiles</h3>
 <label for="tileSize">Tile size</label>
 <select id="tileSize">
-<optgroup label="Millimetres (India)">
-<option value="300,300">300 × 300 mm</option><option value="300,600">300 × 600 mm</option><option value="600,600" selected>600 × 600 mm</option><option value="600,1200">600 × 1200 mm</option><option value="800,800">800 × 800 mm</option><option value="800,1600">800 × 1600 mm</option>
-</optgroup>
-<optgroup label="Feet">
-<option value="152,152">6 × 6 inch</option><option value="305,305">1 × 1 ft</option><option value="457,457">1.5 × 1.5 ft</option><option value="610,610">2 × 2 ft</option><option value="610,1219">2 × 4 ft</option><option value="762,762">2.5 × 2.5 ft</option>
-</optgroup>
+<optgroup label="Millimetres (India)"><option value="300,300">300 × 300 mm</option><option value="300,600">300 × 600 mm</option><option value="600,600" selected>600 × 600 mm</option><option value="600,1200">600 × 1200 mm</option><option value="800,800">800 × 800 mm</option><option value="800,1600">800 × 1600 mm</option></optgroup>
+<optgroup label="Feet"><option value="152,152">6 × 6 inch</option><option value="305,305">1 × 1 ft</option><option value="457,457">1.5 × 1.5 ft</option><option value="610,610">2 × 2 ft</option><option value="610,1219">2 × 4 ft</option></optgroup>
 </select>
-<label for="tileColor">Tile colour</label>
-<input id="tileColor" type="color" value="#c7b99e">
+<label>Tile colour</label><button class="sw" data-c="tileColor" type="button"></button><input id="tileColor" type="hidden" value="#c7b99e">
 <label for="tileLook">Tile appearance</label>
-<select id="tileLook">
-<option value="plain">Plain</option><option value="marble">Marble</option><option value="wood">Wood</option><option value="stone">Natural Stone</option><option value="concrete">Concrete</option><option value="pattern">Patterned</option>
-</select>
+<select id="tileLook"><option value="plain">Plain</option><option value="marble">Marble</option><option value="wood">Wood</option><option value="stone">Natural Stone</option><option value="concrete">Concrete</option><option value="pattern">Patterned</option></select>
 <label for="finish">Surface finish</label>
-<select id="finish"><option value="glossy">Glossy</option><option value="matt">Matt</option><option value="satin">Satin</option></select>
-<label for="groutColor">Grout colour</label>
-<input id="groutColor" type="color" value="#77736c">
+<select id="finish"><option value="glossy">Glossy</option><option value="satin">Satin</option><option value="matt">Matt</option></select>
+<label for="vary">Tile-to-tile variation</label>
+<input id="vary" type="range" min="0" max="100" value="45">
+<label>Grout colour</label><button class="sw" data-c="groutColor" type="button"></button><input id="groutColor" type="hidden" value="#77736c">
 <label for="grout">Grout width (mm)</label>
 <input id="grout" type="number" value="2" min="0.5" max="15" step="0.5">
 <h3>04. Custom tile image</h3>
-<label for="tileImage">Upload tile photograph</label>
 <input id="tileImage" type="file" accept="image/*">
 <button id="removePhoto" class="alt" type="button">Remove photo</button>
-<p class="note">A straight, clear photo of one tile works best. It is repeated across the floor using the tile size above.</p>
+<p class="note">A straight photo of one tile. Each tile on the floor gets its own random flip and shade.</p>
 <h3>05. Room appearance</h3>
-<label for="wallColor">Wall colour</label>
-<input id="wallColor" type="color" value="#e5e0d6">
+<label>Wall colour</label><button class="sw" data-c="wallColor" type="button"></button><input id="wallColor" type="hidden" value="#e5e0d6">
+<label>Wood and door colour</label><button class="sw" data-c="woodColor" type="button"></button><input id="woodColor" type="hidden" value="#7a573e">
 <label for="lighting">Lighting</label>
-<select id="lighting"><option value="day">Natural daylight</option><option value="warm">Warm lighting</option><option value="bright">Bright showroom lighting</option></select>
-<button id="apply" type="button">Apply Design</button>
+<select id="lighting"><option value="day">Natural daylight</option><option value="warm">Warm lighting</option><option value="bright">Bright lighting</option></select>
+<h3>06. Doors, windows and objects</h3>
+<div class="row"><button id="addDoor" type="button">+ Door</button><button id="addWin" type="button">+ Window</button></div>
+<p class="note">Tap a door, window or furniture, then drag it. Doors and windows jump to any wall.</p>
+<div id="selp" hidden>
+<h3 id="selName">Selected</h3>
+<div class="row3" id="opf"><div><label>Width ft</label><input id="sW" type="number" step="0.25" min="1"></div><div><label>Height ft</label><input id="sH" type="number" step="0.25" min="1"></div><div><label>Sill ft</label><input id="sS" type="number" step="0.25" min="0"></div></div>
+<div class="row"><button id="selRot" class="alt" type="button">Rotate 90°</button><button id="selDel" class="alt" type="button">Delete</button></div>
+</div>
 <button id="reset" class="alt" type="button">Reset View</button>
-<p class="note">Changes apply automatically. TRUE SURFACE Studio is a visual preview tool. Actual tile appearance may vary depending on lighting, screen and material.</p>
+<p class="note">Visual preview only. Actual tile appearance depends on lighting, screen and material.</p>
 </aside>
 <section class="viewer">
 <div id="scene"></div>
 <div class="top-controls"><button id="viewTop" type="button">Top View</button><button id="view3d" type="button">3D View</button></div>
-<div class="hint">Drag to rotate · Pinch or scroll to zoom · Two-finger or right-drag to move</div>
+<div class="hint">Drag empty space to rotate · Pinch or scroll to zoom · Tap and drag objects to move them</div>
 </section>
 </main>
+
+<div id="cp" hidden><div class="cpbox">
+<canvas id="sv" width="300" height="170"></canvas><canvas id="hue" width="300" height="18" style="margin-top:10px"></canvas>
+<div class="pv"><div id="cpOld"></div><div id="cpNew"></div><button id="eye" class="alt" type="button">Eyedropper</button></div>
+<div class="cpf">
+<div><label>H</label><input id="fH" type="number" min="0" max="360"></div><div><label>S%</label><input id="fS" type="number" min="0" max="100"></div><div><label>B%</label><input id="fB" type="number" min="0" max="100"></div>
+<div><label>R</label><input id="fR" type="number" min="0" max="255"></div><div><label>G</label><input id="fG" type="number" min="0" max="255"></div><div><label>B</label><input id="fBl" type="number" min="0" max="255"></div>
+<div><label>Hex</label><input id="fX" type="text" maxlength="7"></div>
+</div>
+<div class="swl" id="swl"></div><div class="swl" id="rec"></div>
+<button id="cpOk" type="button">Done</button>
+</div></div>
+
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -97,220 +121,109 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-const $=id=>document.getElementById(id),FT=304.8,container=$('scene');
+const $=id=>document.getElementById(id),FT=304.8,PI=Math.PI,dom=$('scene');
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,1,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
-container.appendChild(renderer.domElement);
+dom.appendChild(renderer.domElement);
 scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
-
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2.02;controls.minDistance=3;
-
+controls.enableDamping=true;controls.maxPolarAngle=PI/2.02;controls.minDistance=3;
 scene.add(new THREE.HemisphereLight(0xffffff,0x777777,.9));
-const sun=new THREE.DirectionalLight(0xffffff,2.6);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;
-scene.add(sun);
-
+const sun=new THREE.DirectionalLight(0xffffff,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshStandardMaterial({color:'#667078',roughness:.9}));
-ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;scene.add(ground);
+ground.rotation.x=-PI/2;ground.position.y=-.16;ground.receiveShadow=true;scene.add(ground);
+const floorG=new THREE.Group(),walls=new THREE.Group(),furn=new THREE.Group();scene.add(floorG,walls,furn);
 
-const roomGroup=new THREE.Group();scene.add(roomGroup);
-let photo=null,dirty=true,dim={L:16,W:12,H:10};
-const wm={},near={};
+let photo=null,dirty=true,dim={L:16,W:12,H:10},openings=[],layout=[],sel=null,helper=null,drag=null,wm={};const near={},opG=[],obG=[];
+const M=(c,r=.6,mt=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:mt,envMapIntensity:.4});
+const G=()=>new THREE.Group();
+function P(g,m,w,h,d,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.castShadow=o.receiveShadow=true;g.add(o);return o}
+function C(g,m,r,h,x=0,y=0,z=0,r2=r){const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r,h,24),m);o.position.set(x,y+h/2,z);o.castShadow=o.receiveShadow=true;g.add(o);return o}
+function Sp(g,m,r,x,y,z,sy=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.scale.y=sy;o.castShadow=true;g.add(o)}
+function clr(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});g.clear()}
+const getDims=()=>{const g=(id,lo,hi,d)=>Math.max(lo,Math.min(hi,+$(id).value||d));return{L:g('length',4,100,16),W:g('width',4,100,12),H:g('height',3,30,10)}};
 
-const mat=(c,r=.6)=>new THREE.MeshStandardMaterial({color:c,roughness:r,envMapIntensity:.35});
-function box(x,y,z,w,h,d,m){
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
- mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;roomGroup.add(mesh);return mesh;
-}
-function clearRoom(){
- roomGroup.traverse(o=>{
-  if(o.geometry)o.geometry.dispose();
-  if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});
- });
- roomGroup.clear();
-}
-function getDims(){
- const g=(id,lo,hi,d)=>Math.max(lo,Math.min(hi,+$(id).value||d));
- return {L:g('length',4,100,16),W:g('width',4,100,12),H:g('height',5,30,10)};
-}
-
-function tileCanvas(w,h){
- const c=document.createElement('canvas');c.width=c.height=512;
- const g=c.getContext('2d');
- let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
- if(photo){g.drawImage(photo,0,0,512,512);}
- else{
-  g.fillStyle=$('tileColor').value;g.fillRect(0,0,512,512);
-  const look=$('tileLook').value;
-  if(look==='marble'){
-   for(let i=0;i<25;i++){g.beginPath();g.moveTo(r()*512,0);g.bezierCurveTo(r()*512,150,r()*512,350,r()*512,512);g.strokeStyle='rgba(80,70,60,.18)';g.lineWidth=2+r()*5;g.stroke();}
-  }else if(look==='wood'){
-   for(let i=0;i<40;i++){g.fillStyle=i%2?'rgba(60,35,15,.12)':'rgba(255,255,255,.1)';g.fillRect(0,i*13,512,4);}
-  }else if(look==='stone'||look==='concrete'){
-   for(let i=0;i<3000;i++){g.fillStyle=r()>.5?'rgba(255,255,255,.07)':'rgba(0,0,0,.07)';g.fillRect(r()*512,r()*512,2,2);}
-  }else if(look==='pattern'){
-   for(let x=0;x<512;x+=64)for(let y=0;y<512;y+=64){g.strokeStyle='rgba(50,40,30,.18)';g.lineWidth=2;g.strokeRect(x+8,y+8,48,48);}
-  }
+/* ---------- tiles: every tile gets its own random look ---------- */
+function art(seed,col,look){
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ let s=seed*7919+13;const r=()=>(s=s*16807%2147483647)/2147483647;
+ if(photo){g.drawImage(photo,0,0,256,256);return c}
+ g.fillStyle=col;g.fillRect(0,0,256,256);
+ const sh=r()*.16-.08;g.fillStyle=sh>0?`rgba(255,255,255,${sh})`:`rgba(0,0,0,${-sh})`;g.fillRect(0,0,256,256);
+ if(look==='marble')for(let i=0;i<12;i++){g.beginPath();g.moveTo(r()*256,0);g.bezierCurveTo(r()*256,70,r()*256,170,r()*256,256);g.strokeStyle=`rgba(80,70,60,${.08+r()*.18})`;g.lineWidth=1+r()*4;g.stroke()}
+ else if(look==='wood')for(let i=0;i<22;i++){g.fillStyle=r()>.5?'rgba(60,35,15,.13)':'rgba(255,255,255,.09)';g.fillRect(0,r()*256,256,1+r()*5)}
+ else if(look==='stone'||look==='concrete')for(let i=0;i<1500;i++){g.fillStyle=r()>.5?'rgba(255,255,255,.08)':'rgba(0,0,0,.08)';g.fillRect(r()*256,r()*256,2,2)}
+ else if(look==='pattern')for(let x=0;x<256;x+=32)for(let y=0;y<256;y+=32){g.strokeStyle='rgba(50,40,30,.16)';g.lineWidth=1.5;g.strokeRect(x+4,y+4,24,24)}
+ return c}
+function floorTex(L,W,tw,th){
+ const s=Math.min(2048/(L*FT),2048/(W*FT),.3),cw=Math.round(L*FT*s),ch=Math.round(W*FT*s),pw=tw*s,ph=th*s;
+ const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');
+ const V=[];for(let k=0;k<10;k++)V.push(art(k+1,$('tileColor').value,$('tileLook').value));
+ const vr=+$('vary').value/100;let q=99;const r=()=>(q=q*16807%2147483647)/2147483647;
+ for(let j=0;j*ph<ch;j++)for(let i=0;i*pw<cw;i++){
+  g.save();g.translate(i*pw+pw/2,j*ph+ph/2);g.scale(r()>.5?1:-1,r()>.5?1:-1);
+  g.drawImage(V[Math.floor(r()*10)],-pw/2,-ph/2,pw+1,ph+1);g.restore();
+  const a=(r()-.5)*.26*vr;g.fillStyle=a>0?`rgba(255,255,255,${a})`:`rgba(0,0,0,${-a})`;g.fillRect(i*pw,j*ph,pw,ph);
  }
- // grout: real millimetres, measured against this tile's own size
- const gm=Math.max(.3,+$('grout').value||2),gx=Math.max(.5,gm/w*512),gy=Math.max(.5,gm/h*512);
- g.fillStyle=$('groutColor').value;
- g.fillRect(0,0,gx/2,512);g.fillRect(512-gx/2,0,gx/2,512);
- g.fillRect(0,0,512,gy/2);g.fillRect(0,512-gy/2,512,gy/2);
- return c;
-}
+ const gw=Math.max(.6,(+$('grout').value||2)*s);g.fillStyle=$('groutColor').value;
+ for(let i=0;i*pw<=cw+1;i++)g.fillRect(i*pw-gw/2,0,gw,ch);
+ for(let j=0;j*ph<=ch+1;j++)g.fillRect(0,j*ph-gw/2,cw,gw);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
 
-function furniture(type,L,W){
- const k=Math.min(1,L/12,W/9);
- const wood=mat('#76533c'),fabric=mat('#c7b7a1'),white=mat('#e7e1d6'),metal=mat('#777e82',.3);
- const bx=(x,y,z,w,h,d,m)=>box(x,y*k,z,w*k,h*k,d*k,m);
- if(type==='living'||type==='showroom'){
-  const sw=Math.min(L*.48,6),sd=Math.min(W*.25,2.5),z=-W*.28;
-  bx(0,.65,z,sw,.55,sd,fabric);bx(0,1.15,z-sd*.38,sw,.8,.45,fabric);
-  for(const x of [-sw*.42,sw*.42])bx(x,.35,z,.18,.7,sd,wood);
-  bx(0,.4,W*.12,3,.25,1.6,wood);bx(0,.65,W*.12,2.8,.18,1.4,white);
-  if(type==='showroom')for(let x=-L*.32;x<L*.32;x+=L*.32){bx(x,1.2,W*.32,.15,2.4,.15,metal);bx(x,2.4,W*.32,2,.12,.15,wood);}
- }
- if(type==='bedroom'){
-  const bw=Math.min(L*.55,7),bd=Math.min(W*.48,6);
-  bx(0,.3,-W*.15,bw,.5,bd,wood);bx(0,.62,-W*.15,bw*.95,.2,bd*.95,white);bx(0,.95,-W*.15-bd*.3,bw*.8,.5,.65,fabric);
-  for(const x of [-bw*.4,bw*.4])bx(x,.4,-W*.15-bd*.6,1.2,.8,1,wood);
- }
- if(type==='kitchen'){
-  for(const z of [-W*.35,W*.35]){bx(-L*.3,.55,z,L*.35,1.1,1,wood);bx(-L*.3,1.15,z,L*.36,.12,1.05,white);}
-  bx(0,.55,0,2.5,1.1,1.6,white);bx(0,1.13,0,2.6,.1,1.7,wood);
- }
- if(type==='bathroom'){
-  bx(-L*.3,.35,-W*.3,2.5,.7,3,white);bx(L*.3,.4,-W*.3,2,.8,2,white);bx(L*.3,.9,-W*.3,1.7,.15,1.7,metal);
- }
- if(type==='driveway'||type==='porch')for(let x=-L*.3;x<=L*.3;x+=L*.3)bx(x,.5,-W*.2,.12,1,.12,wood);
- if(type==='balcony'){
-  bx(0,.45,-W*.3,3,.9,1.1,wood);
-  for(let x=-L*.35;x<=L*.35;x+=L*.18)bx(x,.6,W*.4,.08,1.2,.08,metal);
- }
-}
+/* ---------- furniture ---------- */
+function mats(){return{wood:M($('woodColor').value,.55),fab:M('#b5a58f',.95),fab2:M('#6e7d89',.95),white:M('#efebe3',.8),cer:M('#f6f4ef',.12),metal:M('#9aa0a4',.25,.9),dark:M('#2c3136',.6),black:M('#111315',.5),rug:M('#8a7c6b',1),shade:M('#f0e6cf',.9),top:M('#d9d4ca',.3),green:M('#4f7d4a',.9),stone:M('#9b958a',.9),paint:M('#8b2b2b',.25,.3),mirror:M('#cfd8dc',.05,1),glass:new THREE.MeshStandardMaterial({color:'#a8d5e8',transparent:true,opacity:.28,roughness:.05,depthWrite:false})}}
+const lampOn=(g,m,x,z,h)=>{C(g,m.metal,.25,.08,x,0,z);C(g,m.metal,.04,h,x,0,z);C(g,m.shade,.7,.8,x,h-.2,z,.45)};
+const plant=(g,m,x,z,s=1)=>{C(g,m.dark,.6*s,1,x,0,z,.45*s);Sp(g,m.green,.9*s,x,1.9*s,z,1.15)};
+const FN={
+ sofa:m=>{const g=G();P(g,m.fab,6.5,1,2.8,0,.45);P(g,m.fab,6.5,1.8,.7,0,.9,-1.05);[-3,3].forEach(x=>P(g,m.fab,.6,1.6,2.8,x,.45));[-1.6,0,1.6].forEach(x=>P(g,m.fab2,1.9,.5,2,x,1.45,.25));[-3,3].forEach(x=>[-1.1,1.1].forEach(z=>P(g,m.dark,.2,.45,.2,x,0,z)));return g},
+ chair:m=>{const g=G();P(g,m.fab2,2.8,.9,2.6,0,.45);P(g,m.fab2,2.8,1.6,.6,0,.9,-1);[-1.2,1.2].forEach(x=>P(g,m.fab2,.5,1.4,2.6,x,.45));P(g,m.fab,2,.4,1.9,0,1.35,.3);return g},
+ coffee:m=>{const g=G();P(g,m.wood,3.2,.18,1.8,0,1.25);[-1.4,1.4].forEach(x=>[-.7,.7].forEach(z=>P(g,m.dark,.15,1.25,.15,x,0,z)));P(g,m.top,3,.1,1.6,0,.5);return g},
+ tv:m=>{const g=G();P(g,m.wood,5.5,1.5,1.4);P(g,m.black,4.3,2.4,.12,0,2.1);P(g,m.metal,.8,.25,.5,0,1.5);return g},
+ rug:m=>{const g=G();P(g,m.rug,8,.03,5.5);return g},
+ lamp:m=>{const g=G();lampOn(g,m,0,0,4.8);return g},
+ plant:m=>{const g=G();plant(g,m,0,0);return g},
+ bed:m=>{const g=G();P(g,m.wood,6.4,1.1,6.9,0,.2);P(g,m.white,6.1,.8,6.4,0,1.3,.1);P(g,m.wood,6.6,3.6,.4,0,.2,-3.3);[-1.5,1.5].forEach(x=>P(g,m.white,2.3,.45,1.4,x,2.1,-2.3));P(g,m.fab2,6.15,.28,3.6,0,2.05,1.3);return g},
+ night:m=>{const g=G();P(g,m.wood,1.6,1.7,1.4);lampOn(g,m,0,0,2.2);return g},
+ wardrobe:m=>{const g=G();P(g,m.wood,6.5,7,2);[-1.6,0,1.6].forEach(x=>P(g,m.dark,.04,6.6,.05,x+.8,.2,1.02));[-.9,.9].forEach(x=>P(g,m.metal,.08,1,.1,x,3,1.05));return g},
+ kcab:(m,a)=>{const g=G(),n=Math.max(2,Math.round(a/2.5)),w=a/n;P(g,m.wood,a,2.9,2.2);P(g,m.top,a+.1,.15,2.4,0,2.9);for(let i=0;i<=n;i++)P(g,m.dark,.04,2.6,.05,-a/2+i*w,.2,1.1);P(g,m.metal,1.8,.05,1.2,-a/4,3.05,.2);C(g,m.metal,.07,.6,-a/4,3.05,-.5);[-.5,.5].forEach(x=>[-.4,.4].forEach(z=>C(g,m.black,.35,.05,a/4+x,3.05,z)));return g},
+ fridge:m=>{const g=G();P(g,m.metal,2.8,6.2,2.6);P(g,m.dark,.05,6,.05,0,.1,1.32);P(g,m.dark,.1,2.4,.1,1,3.3,1.38);return g},
+ island:m=>{const g=G();P(g,m.wood,5,2.9,2.4);P(g,m.top,5.2,.15,2.6,0,2.9);[-1.5,1.5].forEach(x=>{C(g,m.dark,.5,2.3,x,0,2);C(g,m.fab,.6,.2,x,2.3,2)});return g},
+ wc:m=>{const g=G();P(g,m.cer,1.4,1.5,1.9,0,0,.3);P(g,m.cer,1.5,1.6,.7,0,1.5,-.8);P(g,m.white,1.4,.12,1.6,0,1.5,.35);return g},
+ vanity:m=>{const g=G();P(g,m.wood,2.8,2.5,1.6);P(g,m.top,3,.15,1.7,0,2.5);C(g,m.cer,.7,.2,0,2.6,.1,.6);C(g,m.metal,.06,.5,0,2.65,-.6);P(g,m.mirror,2.6,3,.06,0,4.2,-.8);return g},
+ shower:m=>{const g=G();P(g,m.cer,3.2,.25,3.2);P(g,m.glass,3.2,6.8,.05,0,.25,1.6);P(g,m.glass,.05,6.8,3.2,1.6,.25);P(g,m.metal,.06,6.8,.06,1.6,.25,1.6);C(g,m.metal,.05,.5,-1.4,6,-1.4);C(g,m.metal,.5,.08,-1.4,6,-1.2);return g},
+ rail:(m,a)=>{const g=G();P(g,m.glass,a,3,.05,0,.3);P(g,m.metal,a,.15,.15,0,3.3);for(let x=-a/2;x<=a/2+.01;x+=3)P(g,m.metal,.12,3.4,.12,x);return g},
+ seat:m=>{const g=G();P(g,m.wood,1.7,.15,1.7,0,1.4);[-.7,.7].forEach(x=>[-.7,.7].forEach(z=>P(g,m.dark,.12,1.4,.12,x,0,z)));P(g,m.wood,1.7,1.5,.12,0,1.55,-.8);return g},
+ bistro:m=>{const g=G();C(g,m.metal,1.2,.12,0,2.4);C(g,m.metal,.1,2.4);C(g,m.metal,.6,.08);return g},
+ planter:m=>{const g=G();P(g,m.dark,3,1.2,1.2);[-1,0,1].forEach(x=>Sp(g,m.green,.6,x,1.7,0,1.2));return g},
+ car:m=>{const g=G();P(g,m.paint,14,1.8,6,0,.9);P(g,m.paint,7,1.7,5.4,-.8,2.7);P(g,m.glass,6.9,1.3,5.5,-.8,2.9);[-4.2,4.2].forEach(x=>[-3,3].forEach(z=>{const w=C(g,m.black,.95,.7,x,.55,z);w.rotation.x=PI/2}));return g},
+ pillar:m=>{const g=G();C(g,m.stone,.8,9,0,0,0,.7);P(g,m.stone,2,.4,2,0,8.9);return g},
+ bench:m=>{const g=G();P(g,m.wood,5,.2,1.6,0,1.5);[-2.2,2.2].forEach(x=>P(g,m.dark,.2,1.5,1.4,x));P(g,m.wood,5,1.3,.12,0,1.7,-.75);return g},
+ step:m=>{const g=G();P(g,m.stone,8,.5,2.2);P(g,m.stone,8,.5,1.2,0,.5,-.5);return g}
+};
+const R=PI/2;
+function layoutFor(t,L,W){
+ const a=L/2,b=W/2,o=(k,x,z,r=0,p)=>({k,x,z,r,a:p});
+ return({
+ living:[o('rug',0,.1*W),o('sofa',0,-b+2),o('coffee',0,-b+6),o('tv',0,b-1.2,PI),o('chair',-a+2,-b+6.3,R),o('lamp',a-1,-b+1),o('plant',-a+1,-b+1),o('plant',a-1,b-1)],
+ bedroom:[o('rug',0,-b+5),o('bed',0,-b+3.6),o('night',-4.4,-b+1),o('night',4.4,-b+1),o('wardrobe',a-1.2,b-4.5,-R),o('plant',-a+1,b-1)],
+ kitchen:[o('kcab',-a+1.2,0,R,Math.min(W*.75,11)),o('fridge',-a+1.5,-b+1.4),o('island',2,0),o('plant',a-1,-b+1)],
+ bathroom:[o('vanity',-a+.9,-b+3.2,R),o('wc',a-1.1,-b+3.8,-R),o('shower',a-1.8,-b+1.8)],
+ balcony:[o('rail',0,b-.2,0,L),o('bistro',-a+3,-b+2.5),o('seat',-a+1.8,-b+2.5,R),o('seat',-a+4.2,-b+2.5,-R),o('planter',a-2,-b+1)],
+ porch:[o('pillar',-a+1,b-1),o('pillar',a-1,b-1),o('bench',0,-b+1.3),o('planter',a-2.4,-b+1),o('step',0,b+.3)],
+ driveway:[o('car',0,0),o('planter',-a+2,-b+1),o('pillar',-a+1,b-1),o('pillar',a-1,b-1)]
+ })[t]}
+function openingsFor(t,L,W,H){
+ const d=(wall,u,w=3,h=7)=>({t:'door',wall,u,w,h:Math.min(h,H-.5),s:0}),w_=(wall,u,w,h,s)=>({t:'window',wall,u,w,h:Math.min(h,H-s-.3),s});
+ return({living:[w_('back',0,Math.min(L*.4,6),4.5,3),d('front',L*.25)],bedroom:[w_('back',0,5,4.5,3),d('front',L*.25)],kitchen:[w_('back',0,5,4,3.2),d('front',L*.25)],bathroom:[w_('back',0,2.5,2.5,4.5),d('front',-L*.2)],balcony:[d('back',0,Math.min(L*.4,6),7)],porch:[d('back',0,3.5,7.5)],driveway:[]})[t]}
+const OMIT={balcony:['front'],porch:['front'],driveway:['front','left']};
+function defaults(){
+ dim=getDims();const t=$('roomType').value;
+ layout=layoutFor(t,dim.L,dim.W);openings=openingsFor(t,dim.L,dim.W,dim.H);select(null)}
 
-function build(){
- clearRoom();
- dim=getDims();const {L,W,H}=dim;
- const type=$('roomType').value,fin=$('finish').value,t=.3;
- for(const k in near)delete near[k];
-
- // floor: tile texture on top only, repeated by real tile size
- const [tw,th]=$('tileSize').value.split(',').map(Number);
- const tex=new THREE.CanvasTexture(tileCanvas(tw,th));
- tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
- tex.repeat.set(L*FT/tw,W*FT/th);tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
- const top=new THREE.MeshStandardMaterial({map:tex,roughness:fin==='glossy'?.12:fin==='satin'?.4:.85,envMapIntensity:fin==='glossy'?1:.4});
- const edge=mat('#8d8a84');
- const floor=new THREE.Mesh(new THREE.BoxGeometry(L,.15,W),[edge,edge,top,edge,edge,edge]);
- floor.position.y=-.075;floor.receiveShadow=true;roomGroup.add(floor);
-
- // walls sit outside the floor, each with its own material so near walls can fade
- const wc=$('wallColor').value;
- for(const k of ['back','front','left','right'])wm[k]=new THREE.MeshStandardMaterial({color:wc,roughness:.9,transparent:true,envMapIntensity:.3});
- box(0,H/2,W/2+t/2,L+2*t,H,t,wm.front);
- box(-L/2-t/2,H/2,0,t,H,W,wm.left);
- box(L/2+t/2,H/2,0,t,H,W,wm.right);
- const zb=-W/2-t/2;
- if(type==='driveway'||type==='porch'){
-  box(0,H/2,zb,L+2*t,H,t,wm.back);
- }else{
-  // real window opening cut in the back wall
-  const ww=Math.min(L*.4,6),wh=Math.min(H*.35,4.5),y0=Math.min(H*.35,3),a=(L+2*t-ww)/2,tp=H-y0-wh;
-  box(-(ww+a)/2,H/2,zb,a,H,t,wm.back);box((ww+a)/2,H/2,zb,a,H,t,wm.back);
-  box(0,y0/2,zb,ww,y0,t,wm.back);box(0,y0+wh+tp/2,zb,ww,tp,t,wm.back);
-  const glass=new THREE.MeshStandardMaterial({color:'#a8d5e8',transparent:true,opacity:.3,roughness:.1,depthWrite:false});
-  box(0,y0+wh/2,zb,ww,wh,.05,glass).castShadow=false;
-  const fm=mat('#f2efe9',.5),fw=.12;
-  [[0,y0+wh,ww+fw,fw],[0,y0,ww+fw,fw],[-ww/2,y0+wh/2,fw,wh],[ww/2,y0+wh/2,fw,wh]].forEach(f=>box(f[0],f[1],zb,f[2],f[3],t+.04,fm));
- }
-
- furniture(type,L,W);
-
- scene.background=new THREE.Color(['driveway','porch','balcony'].includes(type)?'#9bb8c8':'#202a30');
- const light=$('lighting').value;
- sun.intensity=light==='warm'?2.2:light==='bright'?3.6:2.6;
- sun.color.set(light==='warm'?'#ffd5a0':'#ffffff');
- const m=Math.max(L,W)*.8+H;
- Object.assign(sun.shadow.camera,{left:-m,right:m,top:m,bottom:-m,near:1,far:m*6});
- sun.shadow.camera.updateProjectionMatrix();
- sun.position.set(-m*.5,m*1.3,m*.7);
- dirty=true;
-}
-
-// walls between the camera and the room turn see-through
-function fade(){
- const p=camera.position,{L,W}=dim;
- const n={back:p.z<-W/2,front:p.z>W/2,left:p.x<-L/2,right:p.x>L/2};
- for(const k in wm){
-  if(near[k]!==n[k]){near[k]=n[k];wm[k].opacity=n[k]?.1:1;wm[k].depthWrite=!n[k];dirty=true;}
- }
-}
-
-function frame(){
- const {L,W,H}=getDims(),m=Math.max(L,W);
- controls.target.set(0,H*.3,0);
- camera.position.set(m*.95,m*.85,m*1.15);
- camera.far=m*15;camera.updateProjectionMatrix();
- controls.maxDistance=m*6;controls.update();dirty=true;
-}
-
-// live updates, camera stays where the user left it
-let timer;
-const later=()=>{clearTimeout(timer);timer=setTimeout(build,120);};
-document.querySelectorAll('aside input,aside select').forEach(el=>{
- if(el.id!=='tileImage'&&el.id!=='roomType')el.addEventListener('input',later);
-});
-['length','width','height'].forEach(id=>$(id).addEventListener('change',()=>{
- const d=getDims();$('length').value=d.L;$('width').value=d.W;$('height').value=d.H;build();frame();
-}));
-$('apply').addEventListener('click',build);
-
-$('tileImage').addEventListener('change',e=>{
- const f=e.target.files[0];if(!f)return;
- const img=new Image(),u=URL.createObjectURL(f);
- img.onload=()=>{
-  const s=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement('canvas');
-  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  photo=c;URL.revokeObjectURL(u);build();
- };
- img.onerror=()=>{URL.revokeObjectURL(u);alert('This image could not be read.');};
- img.src=u;
-});
-$('removePhoto').addEventListener('click',()=>{photo=null;$('tileImage').value='';build();});
-
-$('roomType').addEventListener('change',()=>{
- const p={living:[16,12,10],bedroom:[14,12,10],kitchen:[12,10,10],bathroom:[8,7,9],driveway:[24,14,10],balcony:[12,6,9],showroom:[30,20,12],porch:[16,8,10]}[$('roomType').value];
- $('length').value=p[0];$('width').value=p[1];$('height').value=p[2];
- build();frame();
-});
-$('reset').addEventListener('click',frame);
-$('viewTop').addEventListener('click',()=>{
- const {L,W}=getDims();
- camera.position.set(0,Math.max(L,W)*1.4,.01);controls.target.set(0,0,0);controls.update();dirty=true;
-});
-$('view3d').addEventListener('click',frame);
-
-new ResizeObserver(()=>{
- const w=container.clientWidth,h=container.clientHeight;
- if(!w||!h)return;
- camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);dirty=true;
-}).observe(container);
-
-// draws only when something changed, so the phone stays cool
-renderer.setAnimationLoop(()=>{
- const moved=controls.update();
- fade();
- if(moved||dirty){renderer.render(scene,camera);dirty=false;}
-});
-
-build();frame();
-</script>
-</body>
-</html>
+/* ---------- build ---------- */
+function buildFloor(){
+ clr(floorG);const {L,W}=dim,[tw,th]=$('tileSize').value.split(',').map(Number),fin=$('finish').value;
+ const top=new THREE.MeshStandard
