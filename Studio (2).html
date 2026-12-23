@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MIZAAJ SPACES · 3D Room Design Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #161920;
+      --card: #1d212a;
+      --border: rgba(255, 255, 255, 0.08);
+      --gold: #e6c88a;
+      --gold-dim: rgba(230, 200, 138, 0.16);
+      --text: #f3f1ec;
+      --muted: #9aa0ad;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    #canvasWrap {
+      position: relative;
+      width: 100%;
+      height: 54vh;
+      min-height: 340px;
+      background: #0b101b;
+      overflow: hidden;
+    }
+    #threeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(22, 25, 32, 0.86);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.18s ease;
+    }
+    .hud-pill.active {
+      background: var(--gold);
+      color: #14161b;
+      border-color: var(--gold);
+    }
+    #canvasHint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 20, 26, 0.84);
+      border: 1px solid var(--border);
+      color: #dcd8cf;
+      font-size: 11px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      max-width: 94%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+    .catalog-btn {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .controls-wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 8px 12px 44px;
+    }
+    .acc-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    .acc-head {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .acc-summary {
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .acc-body {
+      display: none;
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .acc-body.open { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .field { margin-top: 10px; }
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 38px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      cursor: pointer;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+    }
+    .btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: #14161b;
+      border-color: var(--gold);
+    }
+    .btn-danger {
+      background: rgba(185, 56, 56, 0.22);
+      border-color: rgba(220, 80, 80, 0.4);
+      color: #ffb8b8;
+    }
+    .seg-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .seg-btn, .furn-btn {
+      flex: 1;
+      min-width: 72px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .calc-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .calc-box strong { color: var(--gold); }
+    .photo-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    #photoPreviewWrap {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px;
+      background: var(--card);
+      border-radius: 10px;
+    }
+    #photoPreviewImg {
+      width: 42px;
+      height: 42px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .util-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    @media (min-width: 900px) {
+      body { display: grid; grid-template-columns: 1fr 410px; height: 100vh; overflow: hidden; }
+      #canvasWrap { height: 100vh; }
+      .side-panel { height: 100vh; overflow-y: auto; border-left: 1px solid var(--border); }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvasWrap">
+    <canvas id="threeCanvas"></canvas>
+    <div class="hud-top">
+      <button id="selectModeBtn" class="hud-pill" type="button">Select</button>
+      <button class="hud-pill active" data-view="dollhouse" type="button">Dollhouse</button>
+      <button class="hud-pill" data-view="exterior" type="button">Exterior</button>
+      <button class="hud-pill" data-view="top" type="button">Top</button>
+      <button id="snapshotBtn" class="hud-pill" type="button">Snapshot</button>
+      <button id="nightToggleBtn" class="hud-pill" type="button">Night</button>
+    </div>
+    <div id="canvasHint">Drag to look around • Pinch/Scroll to zoom • Tap <strong>Select</strong> to move furniture</div>
+  </div>
+
+  <div class="side-panel">
+    <div class="brand-bar">
+      <div>
+        <div class="brand-title">MIZAAJ SPACES</div>
+        <div class="brand-sub">3D Room Design Studio</div>
+      </div>
+      <a href="index.html" class="catalog-btn">&larr; Catalog</a>
+    </div>
+
+    <div class="controls-wrap">
+      <!-- 01 SPACE -->
+      <div class="acc-item">
+        <button class="acc-head" data-acc="accSpace" type="button">
+          <span>01 Space</span>
+          <span id="sumSpace" class="acc-summary">16×12×10 ft &#9662;</span>
+        </button>
+        <div id="accSpace" class="acc-body open">
+          <div class="field">
+            <label for="roomPreset">Room type</label>
+            <select id="roomPreset">
+              <option value="living">Living Room (16×12 ft)</option>
+              <option value="bedroom">Bedroom (14×12 ft)</option>
+              <option value="bathroom">Bathroom (9×7 ft)</option>
+              <option value="kitchen">Kitchen (12×10 ft)</option>
+              <option value="office">Office / Studio (15×12 ft)</option>
+              <option value="parking">Parking / Garage (18×12 ft)</option>
+            </select>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="roomLen">Length (ft)</label>
+              <input id="roomLen" type="number" value="16" min="6" max="40" step="0.5" />
+            </div>
+            <div>
+              <label for="roomWid">Width (ft)</label>
+              <input id="roomWid" type="number" value="12" min="6" max="40" step="0.5" />
+            </div>
+            <div>
+              <label for="roomHei">Height (ft)</label>
+              <input id="roomHei" type="number" value="10" min="7" max="16" step="0.5" />
+            </div>
+          </div>
+          <button id="resetSampleBtn" class="btn btn-gold" type="button">Load sample furniture</button>
+        </div>
+      </div>
+
+      <!-- 02 TILES -->
+      <div class="acc-item">
+        <button class="acc-head" data-acc="accTiles" type="button">
+          <span>02 Tiles</span>
+          <span id="sumTiles" class="acc-summary">600×1200 mm &#9662;</span>
+        </button>
+        <div id="accTiles" class="acc-body open">
+          <div class="grid-2">
+            <div>
+              <label for="applyTarget">Apply tile to</label>
+              <select id="applyTarget">
+                <option value="floor">Floor only</option>
+                <option value="walls">All 4 walls</option>
+                <option value="both">Floor + all walls</option>
+                <option value="back">Back wall (accent)</option>
+                <option value="left">Left wall</option>
+                <option value="right">Right wall</option>
+                <option value="front">Front wall</option>
+              </select>
+            </div>
+            <div>
+              <label for="tileSize">Tile size</label>
+              <select id="tileSize">
+                <option value="600x1200">600×1200 mm (2×4 ft)</option>
+                <option value="600x600">600×600 mm (2×2 ft)</option>
+                <option value="800x1600">800×1600 mm</option>
+                <option value="300x600">300×600 mm (1×2 ft)</option>
+                <option value="200x1200">200×1200 mm Plank</option>
+                <option value="300x300">300×300 mm (1×1 ft)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="tilePattern">Laying pattern</label>
+              <select id="tilePattern">
+                <option value="grid">Straight Grid</option>
+                <option value="brick">Running Bond (50%)</option>
+                <option value="third">1/3 Offset</option>
+                <option value="herringbone">Herringbone</option>
+              </select>
+            </div>
+            <div>
+              <label for="tileFinish">Surface finish</label>
+              <select id="tileFinish">
+                <option value="glossy">High Glossy</option>
+                <option value="satin" selected>Satin / Carving</option>
+                <option value="matte">Natural Matte</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="tileColor">Base color</label>
+              <input id="tileColor" type="color" value="#dcd3c4" />
+            </div>
+            <div>
+              <label for="groutColor">Grout color</label>
+              <input id="groutColor" type="color" value="#8f877b" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="groutWidth">Grout width (<span id="groutVal">2 mm</span>)</label>
+            <input id="groutWidth" type="range" min="0" max="8" step="0.5" value="2" />
+          </div>
+
+          <div class="field">
+            <label for="tileVar">Tile-to-tile variation (<span id="varVal">35%</span>)</label>
+            <input id="tileVar" type="range" min="0" max="100" step="5" value="35" />
+          </div>
+
+          <div class="photo-row">
+            <label class="btn" style="margin:0;text-align:center;" for="tilePhotoInput">Upload tile photo</label>
+            <input id="tilePhotoInput" type="file" accept="image/*" style="display:none;" />
+          </div>
+          <div id="photoPreviewWrap">
+            <img id="photoPreviewImg" alt="Tile preview" />
+            <span id="photoName" style="font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;"></span>
+            <button id="clearPhotoBtn" class="btn btn-danger" style="width:auto;margin:0;padding:6px 10px;" type="button">Remove</button>
+          </div>
+
+          <div class="calc-box">
+            <div>Floor area: <strong id="calcFloorArea">192.0 sq.ft</strong></div>
+            <div>With 10% wastage: <strong id="calcWastageArea">211.2 sq.ft</strong></div>
+            <div>Estimated floor tiles: <strong id="calcTileCount">28 pcs</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 STYLE & LIGHT -->
+      <div class="acc-item">
+        <button class="acc-head" data-acc="accStyle" type="button">
+          <span>03 Style &amp; Light</span>
+          <span id="sumStyle" class="acc-summary">natural &#9662;</span>
+        </button>
+        <div id="accStyle" class="acc-body">
+          <div class="field">
+            <label>Lighting mood</label>
+            <div class="seg-row">
+              <button class="seg-btn" data-mood="daylight" type="button">Daylight</button>
+              <button class="seg-btn active" data-mood="natural" type="button">Natural</button>
+              <button class="seg-btn" data-mood="warm" type="button">Warm</button>
+              <button class="seg-btn" data-mood="bright" type="button">Bright</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="wallColor">Un-tiled wall paint</label>
+              <input id="wallColor" type="color" value="#ece8e0" />
+            </div>
+            <div>
+              <label for="outsideView">Outside view</label>
+              <select id="outsideView">
+                <option value="garden">Garden &amp; Patio</option>
+                <option value="sky">Clear Sky</option>
+                <option value="evening">Evening Dusk</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 OPENINGS & DECOR -->
+      <div class="acc-item">
+        <button class="acc-head" data-acc="accObjects" type="button">
+          <span>04 Openings &amp; Decor</span>
+          <span id="sumObjects" class="acc-summary">0 items &#9662;</span>
+        </button>
+        <div id="accObjects" class="acc-body">
+          <div class="grid-2">
+            <div>
+              <label for="openingType">Opening type</label>
+              <select id="openingType">
+                <option value="door">Door</option>
+                <option value="window">Window</option>
+              </select>
+            </div>
+            <div>
+              <label for="openingWall">Wall</label>
+              <select id="openingWall">
+                <option value="back">Back Wall</option>
+                <option value="left">Left Wall</option>
+                <option value="right">Right Wall</option>
+                <option value="front">Front Wall</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <button id="addOpeningBtn" class="btn" type="button">+ Add Opening</button>
+            <button id="clearOpeningsBtn" class="btn btn-danger" type="button">Clear Openings</button>
+          </div>
+
+          <div class="field">
+            <label>Add Furniture &amp; Decor</label>
+            <div class="seg-row">
+              <button class="furn-btn" data-furn="sofa" type="button">+ Sofa</button>
+              <button class="furn-btn" data-furn="bed" type="button">+ Bed</button>
+              <button class="furn-btn" data-furn="table" type="button">+ Table</button>
+              <button class="furn-btn" data-furn="chair" type="button">+ Chair</button>
+              <button class="furn-btn" data-furn="plant" type="button">+ Plant</button>
+              <button class="furn-btn" data-furn="cabinet" type="button">+ TV Unit</button>
+              <button class="furn-btn" data-furn="rug" type="button">+ Rug</button>
+            </div>
+          </div>
+
+          <div id="selectedObjControls" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+            <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px;">
+              Selected: <span id="selectedObjName">Item</span>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label for="objWidth">Width (ft)</label>
+                <input id="objWidth" type="number" step="0.2" min="0.8" max="14" />
+              </div>
+              <div>
+                <label for="objDepth">Depth (ft)</label>
+                <input id="objDepth" type="number" step="0.2" min="0.8" max="14" />
+              </div>
+              <div>
+                <label for="objColor">Color</label>
+                <input id="objColor" type="color" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <button id="rotateObjBtn" class="btn" type="button">&#8635; Rotate 45°</button>
+              <button id="deleteObjBtn" class="btn btn-danger" type="button">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="util-bar">
+        <button id="undoBtn" class="btn" style="margin:0;" type="button">Undo</button>
+        <button id="redoBtn" class="btn" style="margin:0;" type="button">Redo</button>
+        <button id="saveDesignBtn" class="btn" style="margin:0;" type="button">Save</button>
+        <button id="loadDesignBtn" class="btn" style="margin:0;" type="button">Load</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./studio.js"></script>
+</body>
+</html>
