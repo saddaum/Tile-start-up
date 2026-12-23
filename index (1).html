@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIZAAJ SPACES · True Surface — Architectural Tile & 3D Room Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0e11;
+      --surface: #14181e;
+      --surface-2: #1b2028;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f5f2eb;
+      --muted: #9da4ae;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --gold-hover: #e3c14d;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Lora', Georgia, serif;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1140px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(12, 14, 17, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-main {
+      font-family: 'Lora', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--gold);
+      color: #111316;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.22);
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 64px;
+      background:
+        radial-gradient(circle at 80% 18%, rgba(212, 175, 55, 0.12), transparent 45%),
+        radial-gradient(circle at 15% 75%, rgba(88, 120, 150, 0.1), transparent 45%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 560px;
+      margin-bottom: 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat strong {
+      display: block;
+      font-family: 'Lora', serif;
+      font-size: 1.35rem;
+      color: var(--text);
+    }
+
+    .stat span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Studio Preview Card */
+    .preview-card {
+      background: linear-gradient(160deg, var(--surface-2), var(--surface));
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .preview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      display: block;
+    }
+
+    .tile-grid-demo {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #232830;
+      padding: 12px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .tile-swatch {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      padding: 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #181a1d;
+    }
+
+    .t1 { background: linear-gradient(135deg, #f3efe6, #dfd6c7); }
+    .t2 { background: linear-gradient(135deg, #cfc5b4, #b5a792); }
+    .t3 { background: linear-gradient(135deg, #8b9399, #697178); color: #fff; }
+    .t4 { background: linear-gradient(135deg, #9d7454, #7a5539); color: #fff; }
+    .t5 { background: linear-gradient(135deg, #4b545c, #323940); color: #fff; }
+    .t6 { background: linear-gradient(135deg, #e5dfd3, #c9beac); }
+
+    .preview-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preview-footer p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Sections */
+    section {
+      padding: 68px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      max-width: 620px;
+      margin-bottom: 38px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      margin-bottom: 10px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+    }
+
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(212, 175, 55, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .card-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Collections */
+    .collections {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .col-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .col-badge {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+    }
+
+    .col-item h3 {
+      font-size: 1.1rem;
+      margin-top: 4px;
+    }
+
+    .col-item p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* CTA Banner */
+    .cta-box {
+      background: linear-gradient(135deg, #191e26, #12151a);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 20px;
+      padding: 40px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .cta-box h2 {
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      margin-bottom: 6px;
+    }
+
+    .cta-box p {
+      color: var(--muted);
+      max-width: 540px;
+    }
+
+    footer {
+      padding: 36px 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .foot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .cards-3 {
+        grid-template-columns: 1fr;
+      }
+      .collections {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .collections {
+        grid-template-columns: 1fr;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="brand">
+        <span class="brand-main">MIZAAJ</span>
+        <span class="brand-sub">Spaces · Built for life</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#studio-features">3D Studio</a>
+        <a href="#collections">Tile Surfaces</a>
+        <a href="#how-it-works">How It Works</a>
+      </nav>
+      <a href="Studio.html" class="btn-gold">Launch 3D Studio &rarr;</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">True Surface · Architectural Visualization</div>
+          <h1>See your exact tiles in a <span>real-scale 3D room</span> before you lay a single slab.</h1>
+          <p>
+            Enter your room dimensions, upload a photo of any tile, test glossy, satin, or matt finishes under real Kelvin lighting, and calculate exact tile quantities with wastage.
+          </p>
+          <div class="hero-actions">
+            <a href="Studio.html" class="btn-gold">Open 3D Tile Studio</a>
+            <a href="#collections" class="btn-outline">Explore Surfaces</a>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <strong>360° Live</strong>
+              <span>Center Dollhouse &amp; Exterior View</span>
+            </div>
+            <div class="stat">
+              <strong>Custom Photo</strong>
+              <span>Multi-face V3/V4 Tile Variation</span>
+            </div>
+            <div class="stat">
+              <strong>Auto SQ.FT</strong>
+              <span>Area + 10% Wastage &amp; Piece Count</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-card">
+          <div class="preview-top">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <span>True Surface 3D Engine</span>
+          </div>
+          <div class="tile-grid-demo">
+            <div class="tile-swatch t1">Statuario Satin</div>
+            <div class="tile-swatch t2">Travertine</div>
+            <div class="tile-swatch t3">Pietra Grey</div>
+            <div class="tile-swatch t4">Warm Teak</div>
+            <div class="tile-swatch t5">Basalt Matt</div>
+            <div class="tile-swatch t6">Crema Marfil</div>
+          </div>
+          <div class="preview-footer">
+            <p>Supports 600×600, 600×1200, 800×1600 mm &amp; custom uploads.</p>
+            <a href="Studio.html" class="btn-gold">Try Live &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="studio-features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for homeowners, architects, and tile showrooms</h2>
+          <p>Eliminate guesswork with true-to-scale room layouts, realistic surface reflections, and instant material estimates.</p>
+        </div>
+        <div class="cards-3">
+          <div class="card">
+            <div class="card-num">01 · TRUE DIMENSIONS</div>
+            <h3>Exact Room &amp; Openings</h3>
+            <p>Set custom length, width, and ceiling height in feet, and place real see-through doors and windows on any wall.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">02 · SURFACE REALISM</div>
+            <h3>Photo Upload &amp; Finishes</h3>
+            <p>Snap or upload any tile image to generate natural tile-to-tile variation, grout width, laying patterns, and gloss levels.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">03 · INSTANT ESTIMATION</div>
+            <h3>Built-in Tile Calculator</h3>
+            <p>Automatically computes net floor area, 10% cutting wastage, and exact tile piece counts as you change dimensions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="collections">
+      <div class="container">
+        <div class="section-head">
+          <h2>Curated Surface Categories</h2>
+          <p>Test any surface style directly inside the 3D Room Design Studio.</p>
+        </div>
+        <div class="collections">
+          <div class="col-item">
+            <div>
+              <div class="col-badge">Large Format</div>
+              <h3>Italian Marble Look</h3>
+              <p>High-clarity veining in 600×1200 mm and 800×1600 mm slabs for living spaces.</p>
+            </div>
+            <a href="Studio.html" class="btn-outline">Preview in 3D</a>
+          </div>
+          <div class="col-item">
+            <div>
+              <div class="col-badge">Warm &amp; Natural</div>
+              <h3>Timber &amp; Wood Planks</h3>
+              <p>200×1200 mm matte wood grains in grid or brick stagger layouts for bedrooms.</p>
+            </div>
+            <a href="Studio.html" class="btn-outline">Preview in 3D</a>
+          </div>
+          <div class="col-item">
+            <div>
+              <div class="col-badge">Architectural</div>
+              <h3>Stone &amp; Concrete</h3>
+              <p>Textured anti-skid surfaces ideal for bathrooms, kitchens, and balconies.</p>
+            </div>
+            <a href="Studio.html" class="btn-outline">Preview in 3D</a>
+          </div>
+          <div class="col-item">
+            <div>
+              <div class="col-badge">Your Sample</div>
+              <h3>Upload Any Tile Photo</h3>
+              <p>Bring your own showroom photo and see how it looks across the entire floor and walls.</p>
+            </div>
+            <a href="Studio.html" class="btn-outline">Upload &amp; Test</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" style="border-bottom: none;">
+      <div class="container">
+        <div class="cta-box">
+          <div>
+            <h2>Ready to visualize your space?</h2>
+            <p>Open the True Surface 3D Studio right in your browser—no app download or login required.</p>
+          </div>
+          <a href="Studio.html" class="btn-gold">Launch 3D Room Studio &rarr;</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-row">
+      <span>&copy; 2026 MIZAAJ SPACES · True Surface Studio. Built for life.</span>
+      <a href="Studio.html" style="color: var(--gold);">Open Studio.html &rarr;</a>
+    </div>
+  </footer>
+
+</body>
+</html>
