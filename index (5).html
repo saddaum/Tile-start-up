@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tile Product Catalog — Morbi &amp; Bhiwandi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #13171d;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f5f2eb;
+      --muted: #9ba3ae;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --gold-hover: #e4c14e;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Lora', Georgia, serif;
+      font-weight: 600;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1140px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Compact Top Bar with Single Studio Button */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(11, 13, 16, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 62px;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+
+    .brand-main {
+      font-family: 'Lora', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+    }
+
+    .brand-sub {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .btn-top-studio {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--gold);
+      color: #111316;
+      font-weight: 700;
+      font-size: 0.8rem;
+      line-height: 1;
+      white-space: nowrap;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn-top-studio:hover {
+      background: var(--gold-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Original Hero Layout */
+    .hero {
+      position: relative;
+      padding: 68px 0 58px;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 78% 20%, rgba(212, 175, 55, 0.13), transparent 45%),
+        radial-gradient(circle at 12% 80%, rgba(72, 108, 145, 0.1), transparent 45%);
+    }
+
+    #hero-canvas, .hero-fx-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.05rem, 4.5vw, 3.35rem);
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 span {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.02rem;
+      margin-bottom: 26px;
+      max-width: 540px;
+    }
+
+    .scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Catalog Section */
+    .catalog-section {
+      padding: 52px 0 72px;
+    }
+
+    .section-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .section-top h2 {
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .chip {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip.active, .chip:hover {
+      border-color: var(--gold);
+      color: var(--text);
+      background: var(--gold-soft);
+    }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .tile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tile-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(212, 175, 55, 0.35);
+    }
+
+    .tile-preview {
+      height: 185px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 14px;
+    }
+
+    .finish-tag {
+      background: rgba(11, 13, 16, 0.76);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .size-tag {
+      background: var(--gold);
+      color: #111316;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .tile-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .tile-cat {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .tile-body h3 {
+      font-size: 1.15rem;
+    }
+
+    .tile-body p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(37, 211, 102, 0.12);
+      border: 1px solid rgba(37, 211, 102, 0.32);
+      color: #6ee79b;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      transition: background 0.18s ease;
+    }
+
+    .btn-wa:hover {
+      background: rgba(37, 211, 102, 0.22);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .tile-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 580px) {
+      .tile-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="brand">
+        <span class="brand-main">MIZAAJ</span>
+        <span class="brand-sub">Spaces</span>
+      </a>
+      <a href="Studio.html" class="btn-top-studio">3D Studio &rarr;</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <canvas id="hero-canvas" class="hero-fx-layer"></canvas>
+      <div class="container hero-inner">
+        <div class="eyebrow">CURATED TILE ARCHITECTURE &bull; MORBI &amp; BHIWANDI</div>
+        <h1>Har Surface Ke Liye <span>Complete Tile Range.</span></h1>
+        <p>
+          Category aur finish chunein — har application ke liye seedhi jankari.
+        </p>
+        <a href="#catalog" class="scroll-cue">Scroll &darr;</a>
+      </div>
+    </section>
+
+    <section id="catalog" class="catalog-section">
+      <div class="container">
+        <div class="section-top">
+          <div>
+            <div class="section-label">CATEGORY</div>
+            <h2>Tile Category</h2>
+          </div>
+          <div class="filter-bar" id="finishFilters">
+            <button class="chip active" data-filter="all">All Finishes</button>
+            <button class="chip" data-filter="Glossy">Glossy</button>
+            <button class="chip" data-filter="Matte">Matte</button>
+          </div>
+        </div>
+
+        <div class="tile-grid" id="tileGrid">
+          <article class="tile-card" data-finish="Glossy">
+            <div class="tile-preview" style="background: linear-gradient(135deg, #f2ede4 0%, #dcd2c0 55%, #c7b9a1 100%);">
+              <span class="finish-tag">Glossy</span>
+              <span class="size-tag">600×1200 mm</span>
+            </div>
+            <div class="tile-body">
+              <div class="tile-cat">GVT / PGVT · Living &amp; Lobby</div>
+              <h3>Statuario Royal Vein</h3>
+              <p>High-gloss Italian marble veining for spacious living rooms and grand entrances.</p>
+              <a href="https://wa.me/?text=Hi%20MIZAAJ%20SPACES%2C%20I%20want%20details%20for%20Statuario%20Royal%20Vein%20(600x1200%20Glossy)" target="_blank" rel="noopener" class="btn-wa">Enquiry on WhatsApp</a>
+            </div>
+          </article>
+
+          <article class="tile-card" data-finish="Matte">
+            <div class="tile-preview" style="background: linear-gradient(135deg, #9c7453 0%, #785438 60%, #583c26 100%);">
+              <span class="finish-tag">Matte</span>
+              <span class="size-tag">200×1200 mm</span>
+            </div>
+            <div class="tile-body">
+              <div class="tile-cat">Wooden Planks · Bedroom &amp; Balcony</div>
+              <h3>Burma Teak Plank</h3>
+              <p>Natural wood-grain matte surface with warm timber depth and anti-skid comfort.</p>
+              <a href="https://wa.me/?text=Hi%20MIZAAJ%20SPACES%2C%20I%20want%20details%20for%20Burma%20Teak%20Plank%20(200x1200%20Matte)" target="_blank" rel="noopener" class="btn-wa">Enquiry on WhatsApp</a>
+            </div>
+          </article>
+
+          <article class="tile-card" data-finish="Glossy">
+            <div class="tile-preview" style="background: linear-gradient(135deg, #d7cec0 0%, #b8ab97 60%, #998a74 100%);">
+              <span class="finish-tag">Glossy</span>
+              <span class="size-tag">800×1600 mm</span>
+            </div>
+            <div class="tile-body">
+              <div class="tile-cat">Large Slab · Hall &amp; Commercial</div>
+              <h3>Crema Marfil Classic</h3>
+              <p>Seamless large-format warm beige slab with minimal grout lines and mirror polish.</p>
+              <a href="https://wa.me/?text=Hi%20MIZAAJ%20SPACES%2C%20I%20want%20details%20for%20Crema%20Marfil%20Classic%20(800x1600%20Glossy)" target="_blank" rel="noopener" class="btn-wa">Enquiry on WhatsApp</a>
+            </div>
+          </article>
+
+          <article class="tile-card" data-finish="Matte">
+            <div class="tile-preview" style="background: linear-gradient(135deg, #687078 0%, #4b5259 60%, #343a40 100%);">
+              <span class="finish-tag">Matte</span>
+              <span class="size-tag">600×600 mm</span>
+            </div>
+            <div class="tile-body">
+              <div class="tile-cat">Full Body / Rustic · Bathroom &amp; Terrace</div>
+              <h3>Pietra Basalt Grey</h3>
+              <p>Heavy-duty matte stone texture engineered for wet areas, terraces, and parking.</p>
+              <a href="https://wa.me/?text=Hi%20MIZAAJ%20SPACES%2C%20I%20want%20details%20for%20Pietra%20Basalt%20Grey%20(600x600%20Matte)" target="_blank" rel="noopener" class="btn-wa">Enquiry on WhatsApp</a>
+            </div>
+          </article>
+
+          <article class="tile-card" data-finish="Glossy">
+            <div class="tile-preview" style="background: linear-gradient(135deg, #e8edf0 0%, #c6d0d8 60%, #9aa8b4 100%);">
+              <span class="finish-tag">Glossy</span>
+              <span class="size-tag">300×600 mm</span>
+            </div>
+            <div class="tile-body">
+              <div class="tile-cat">Ceramic Wall · Kitchen &amp; Bath</div>
+              <h3>Onyx Mist Highlighter</h3>
+              <p>Bright luminous wall tile that reflects light cleanly in kitchens and washrooms.</p>
+              <a href="https://wa.me/?text=Hi%20MIZAAJ%20SPACES%2C%20I%20want%20details%20for%20Onyx%20Mist%20Highlighter%20(300x600%20Glossy)" target="_blank" rel="noopener" class="btn-wa">Enquiry on WhatsApp</a>
+            </div>
+          </article>
+
+          <article class="tile-card" data-finish="Matte">
+            <div class="tile-preview" style="background: linear-gradient(135deg, #c7bfb2 0%, #a69c8d 60%, #847a6b 100%);">
+              <span class="finish-tag">Matte</span>
+              <span class="size-tag">600×1200 mm</span>
+            </div>
+            <div class="tile-body">
+              <div class="tile-cat">Carving / Satin Matte · All Spaces</div>
+              <h3>Travertine Sand Stone</h3>
+              <p>Subtle linear stone texture with a soft anti-glare finish for modern interiors.</p>
+              <a href="https://wa.me/?text=Hi%20MIZAAJ%20SPACES%2C%20I%20want%20details%20for%20Travertine%20Sand%20Stone%20(600x1200%20Matte)" target="_blank" rel="noopener" class="btn-wa">Enquiry on WhatsApp</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>&copy; 2026 MIZAAJ SPACES &bull; Morbi &amp; Bhiwandi</span>
+    </div>
+  </footer>
+
+  <script>
+    const chips = document.querySelectorAll('#finishFilters .chip');
+    const cards = document.querySelectorAll('#tileGrid .tile-card');
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        const filter = chip.dataset.filter;
+        cards.forEach((card) => {
+          card.style.display = (filter === 'all' || card.dataset.finish === filter) ? 'flex' : 'none';
+        });
+      });
+    });
+  </script>
+  <script src="hero-fx.js"></script>
+</body>
+</html>
