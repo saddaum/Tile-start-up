@@ -1,14 +1,18 @@
-// MIZAAJ Spaces — room visualizer page logic.
+// MIZAAJ Spaces — room visualizer page logic (v2).
 // AI detection runs fully in the browser (Transformers.js WASM); rendering is in engine.js.
 
-import { fitPlanes, prepareSurface, computeLuminanceBlur, tileRenderConfig, renderScene } from './engine.js';
+import {
+  seedsFromSegmentOutputs, buildAutoSurfaces, tileRenderConfig, buildTexturePyramid,
+  renderSurfaces, setSurfaceQuad, resetSurface, refreshSurfaceLighting
+} from './engine.js';
 
 const TF_CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0';
-const SEG_MODEL = 'Xenova/segformer-b0-finetuned-ade-512-512';
+const SEG_MODEL = 'Xenova/segformer-b2-finetuned-ade-512-512';
 const DEPTH_MODEL = 'Rishabh12j/depth-anything-v2-metric-indoor-small-ONNX';
 const MAX_SIDE = 900;
 const SEG_SIZE = 512;
 const DEPTH_SHORT = 364;
+const BRUSH_BASE_WIDTH = 900;
 
 const SAMPLES = [
   { key: 'living-room', label: 'Living Room', src: 'rooms/living-room.jpg' },
@@ -16,11 +20,26 @@ const SAMPLES = [
   { key: 'lounge', label: 'Lounge', src: 'rooms/lounge.jpg' }
 ];
 
-const DEFAULTS = { floor: 'scandinavian-oak-plank', wall: 'statuario-royal-vein' };
+const DEFAULT_TILES = { floor: 'scandinavian-oak-plank', wall: 'statuario-royal-vein' };
+
+// Common Indian / showroom tile sizes (mm). Catalog sizes stay first & default.
+const SIZE_PRESETS = [
+  { w: 600, h: 600, pattern: 'grid', label: '600 × 600 mm (2×2 ft)' },
+  { w: 600, h: 1200, pattern: 'grid', label: '600 × 1200 mm (2×4 ft)' },
+  { w: 300, h: 600, pattern: 'grid', label: '300 × 600 mm (1×2 ft)' },
+  { w: 300, h: 300, pattern: 'grid', label: '300 × 300 mm (1×1 ft)' },
+  { w: 800, h: 800, pattern: 'grid', label: '800 × 800 mm' },
+  { w: 800, h: 1600, pattern: 'grid', label: '800 × 1600 mm' },
+  { w: 200, h: 1200, pattern: 'brick', label: '200 × 1200 mm plank' }
+];
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('preview');
 const ctx = canvas.getContext('2d');
+const overlay = $('overlay');
+const overlayCtx = overlay.getContext('2d');
+const maskCanvas = document.createElement('canvas');
+const maskCtx = maskCanvas.getContext('2d');
 const tmpCanvas = document.createElement('canvas');
 const tmpCtx = tmpCanvas.getContext('2d', { willReadFrequently: true });
 
@@ -29,22 +48,36 @@ let tf = null;
 let segPipe = null, depthPipe = null;
 let modelsPromise = null;
 let current = null;
-let prepared = { floor: null, wall: null };
-let detection = { floor: false, wall: false };
+let lighting = null;
+let scene = []; // [{ id, label, kind, surf, state, maskVersion }]
+let activeId = null;
+let showMode = 'all';
+let editMode = 'none';
+let brushPx = 56;
 let generation = 0;
 let renderSeq = 0;
 let renderTimer = 0;
+let rendering = false;
+let renderQueued = false;
+let pendingDeepLink = null;
 
-let target = 'both';
-const selected = { ...DEFAULTS };
-const sizeIdx = { floor: 0, wall: 0 };
 let groutMode = 'default';
 let variation = 0.35;
 let patternMode = 'default';
 
 const texCache = new Map();
 const detectCache = new Map();
-const sampleUrls = new Map(SAMPLES.map((s) => [s.key, s.src]));
+const tileScroll = new Map();
+
+let overlayPending = false;
+let maskBuiltFor = null;
+let maskBuiltVersion = -1;
+let cursorX = -1, cursorY = -1;
+let dragHandle = -1;
+let painting = false;
+let lastPaint = null;
+
+// -------------------------------------------------------------------- helpers
 
 function setStatus(text) {
   const pill = $('statusPill');
@@ -65,14 +98,73 @@ function getTile(id) {
   return catalog.find((t) => t.id === id) || null;
 }
 
-function activeSurfaces() {
-  return target === 'both' ? ['floor', 'wall'] : [target];
+function tilesFor(kind) {
+  return catalog.filter((t) => t.surfaces.includes(kind));
 }
 
-function isTargetAvailable(t) {
-  if (!detection.floor && !detection.wall) return true; // before first detection
-  if (t === 'both') return detection.floor && detection.wall;
-  return !!detection[t];
+function sizeKeyOf(s) {
+  return `${s.w}x${s.h}x${s.pattern || 'grid'}`;
+}
+
+function parseSizeKey(key) {
+  const [w, h, pattern] = String(key).split('x');
+  return { w: Number(w) || 600, h: Number(h) || 600, pattern: pattern || 'grid' };
+}
+
+function defaultState(kind, tileId) {
+  const list = tilesFor(kind);
+  let tile = tileId ? getTile(tileId) : null;
+  if (!tile || !tile.surfaces.includes(kind)) {
+    tile = list.find((t) => t.id === DEFAULT_TILES[kind]) || list[0] || null;
+  }
+  const first = tile && tile.sizes && tile.sizes[0] ? tile.sizes[0] : { w: 600, h: 1200, pattern: 'grid' };
+  return {
+    tileId: tile ? tile.id : null,
+    sizeKey: sizeKeyOf(first),
+    customW: first.w,
+    customH: first.h,
+    scale: 1
+  };
+}
+
+function sizeOptionsFor(tile) {
+  const opts = [];
+  const seen = new Set();
+  const push = (s, label) => {
+    const key = sizeKeyOf(s);
+    if (seen.has(key)) return;
+    seen.add(key);
+    opts.push({ key, w: s.w, h: s.h, pattern: s.pattern || 'grid', label });
+  };
+  for (const s of tile.sizes || []) push(s, s.label || `${s.w} × ${s.h} mm`);
+  for (const s of SIZE_PRESETS) push(s, s.label);
+  return opts;
+}
+
+function resolvedSize(entry) {
+  const tile = getTile(entry.state.tileId);
+  if (entry.state.sizeKey === 'custom') {
+    const w = Math.min(5000, Math.max(50, Number(entry.state.customW) || 600));
+    const h = Math.min(5000, Math.max(50, Number(entry.state.customH) || 600));
+    return { w, h, pattern: 'grid', label: `${w} × ${h} mm` };
+  }
+  const parsed = parseSizeKey(entry.state.sizeKey);
+  let label = `${parsed.w} × ${parsed.h} mm`;
+  if (tile) {
+    const found = sizeOptionsFor(tile).find((o) => o.key === entry.state.sizeKey);
+    if (found) label = found.label;
+  }
+  return { ...parsed, label };
+}
+
+function activeEntry() {
+  return scene.find((e) => e.id === activeId) || null;
+}
+
+function visibleEntries() {
+  if (showMode === 'floor') return scene.filter((e) => e.kind === 'floor');
+  if (showMode === 'walls') return scene.filter((e) => e.kind === 'wall');
+  return scene;
 }
 
 function loadImage(src) {
@@ -124,7 +216,9 @@ function toRawImage(drawable, w, h) {
   return new tf.RawImage(rgb, w, h, 3);
 }
 
-async function ensureModels(gen, label) {
+// ----------------------------------------------------------------- AI models
+
+async function ensureModels(gen) {
   if (segPipe && depthPipe) return;
   if (!modelsPromise) {
     modelsPromise = (async () => {
@@ -135,20 +229,19 @@ async function ensureModels(gen, label) {
       const tracker = (name) => {
         const files = new Map();
         return (p) => {
-          if (gen !== generation) return;
           if (p.status === 'progress' && p.file && typeof p.progress === 'number') {
             files.set(p.file, p.progress);
             let sum = 0;
             for (const v of files.values()) sum += v;
             const pct = Math.min(99, Math.round(sum / Math.max(1, files.size)));
-            setStatus(`${name}… ${pct}% (one-time download)`);
+            setStatus(`${name}… ${pct}% (one-time download ~55 MB)`);
           } else if (p.status === 'ready') {
             setStatus(`${name}… ready`);
           }
         };
       };
       segPipe = await tf.pipeline('image-segmentation', SEG_MODEL, {
-        dtype: 'q8', device: 'wasm', progress_callback: tracker('Loading floor & wall AI')
+        dtype: 'q8', device: 'wasm', progress_callback: tracker('Loading room understanding AI')
       });
       depthPipe = await tf.pipeline('depth-estimation', DEPTH_MODEL, {
         dtype: 'q8', device: 'wasm', progress_callback: tracker('Loading room depth AI')
@@ -164,25 +257,17 @@ async function detectRoom(photo, source, gen) {
     setStatus('Using saved AI detection…');
     return detectCache.get(cacheKey);
   }
-  await ensureModels(gen, 'Loading AI models');
+  await ensureModels(gen);
   if (gen !== generation) return null;
 
-  setStatus('Detecting floor & walls…');
+  setStatus('Understanding room: floor, walls & furniture…');
   const segOut = await segPipe(toRawImage(photo.drawable, SEG_SIZE, SEG_SIZE));
   if (gen !== generation) return null;
-
-  let floorMask = null, wallMask = null, maskW = 0, maskH = 0;
-  for (const item of segOut) {
-    const label = String(item.label || '').trim().toLowerCase();
-    if (label !== 'floor' && label !== 'wall') continue;
-    const dims = item.mask.dims || [];
-    const mw = item.mask.width ?? dims[dims.length - 1];
-    const mh = item.mask.height ?? dims[dims.length - 2];
-    const src = item.mask.data;
-    const gray = src instanceof Uint8Array ? new Uint8Array(src) : Uint8Array.from(src);
-    if (label === 'floor') floorMask = gray; else wallMask = gray;
-    maskW = mw; maskH = mh;
-  }
+  const seeds = seedsFromSegmentOutputs(segOut) || {
+    wallSeed: new Uint8Array(SEG_SIZE * SEG_SIZE),
+    floorSeed: new Uint8Array(SEG_SIZE * SEG_SIZE),
+    seedW: SEG_SIZE, seedH: SEG_SIZE
+  };
 
   setStatus('Estimating room depth…');
   let dW = DEPTH_SHORT;
@@ -197,152 +282,486 @@ async function detectRoom(photo, source, gen) {
   if (gen !== generation) return null;
   const pred = depthOut.predicted_depth;
   const depthDims = pred.dims;
-  const depthH = depthDims[depthDims.length - 2], depthW = depthDims[depthDims.length - 1];
+  const depthH = depthDims[depthDims.length - 2];
+  const depthW = depthDims[depthDims.length - 1];
   const depth = pred.data instanceof Float32Array ? pred.data : Float32Array.from(pred.data);
 
-  const result = { floorMask, wallMask, maskW, maskH, depth, depthW, depthH };
+  const result = { ...seeds, depth, depthW, depthH };
   if (cacheKey) detectCache.set(cacheKey, result);
   return result;
 }
 
-function buildSurface(surface, det, photo, blurred) {
-  const mask = surface === 'floor' ? det.floorMask : det.wallMask;
-  if (!mask || !det.maskW) return null;
-  const args = {
-    mask, maskW: det.maskW, maskH: det.maskH,
-    depth: det.depth, depthW: det.depthW, depthH: det.depthH,
-    width: photo.W, height: photo.H
+// --------------------------------------------------------------- scene build
+
+function applyDeepLinkToScene() {
+  if (!pendingDeepLink) return;
+  const { tileId, surface } = pendingDeepLink;
+  pendingDeepLink = null;
+  const tile = getTile(tileId);
+  if (!tile) return;
+  const can = (kind) => tile.surfaces.includes(kind);
+  const apply = (entry) => {
+    if (can(entry.kind)) entry.state = defaultState(entry.kind, tile.id);
   };
-  const planes = fitPlanes({ ...args, surface });
-  if (!planes.length) return null;
-  const surf = prepareSurface({ ...args, surface, planes, blurredLum: blurred });
-  let covered = 0;
-  for (let i = 0; i < surf.alpha.length; i++) if (surf.alpha[i] > 0.5) covered++;
-  if (covered < photo.W * photo.H * 0.005) return null;
-  return surf;
+  if (surface === 'floor' && can('floor')) {
+    scene.filter((e) => e.kind === 'floor').forEach(apply);
+  } else if (surface === 'wall' && can('wall')) {
+    scene.filter((e) => e.kind === 'wall').forEach(apply);
+  } else {
+    scene.filter((e) => can(e.kind)).forEach(apply);
+  }
 }
 
-function prepareDetection(photo, det, gen) {
-  setStatus('Fitting tile planes in perspective…');
-  const blurred = computeLuminanceBlur(photo.baseData, photo.W, photo.H);
-  prepared = {
-    floor: buildSurface('floor', det, photo, blurred),
-    wall: buildSurface('wall', det, photo, blurred)
-  };
+function buildScene(photo, det, gen) {
+  setStatus('Mapping tiles in perspective…');
+  const built = buildAutoSurfaces({
+    baseData: photo.baseData, width: photo.W, height: photo.H,
+    wallSeed: det.wallSeed, floorSeed: det.floorSeed, seedW: det.seedW, seedH: det.seedH,
+    depth: det.depth, depthW: det.depthW, depthH: det.depthH
+  });
   if (gen !== generation) return false;
-  detection = { floor: !!prepared.floor, wall: !!prepared.wall };
+  lighting = built.lighting;
+  scene = [];
+  if (built.floor) {
+    scene.push({
+      id: 'floor', label: 'Floor', kind: 'floor', surf: built.floor,
+      state: defaultState('floor'), maskVersion: 0
+    });
+  }
+  built.walls.forEach((w, i) => {
+    scene.push({
+      id: `wall${i + 1}`, label: `Wall ${i + 1}`, kind: 'wall', surf: w,
+      state: defaultState('wall'), maskVersion: 0
+    });
+  });
+  if (!scene.length) return false;
+  applyDeepLinkToScene();
+  activeId = (scene.find((e) => e.kind === 'floor') || scene[0]).id;
+  showMode = 'all';
+  editMode = 'none';
+  maskBuiltFor = null;
+  maskBuiltVersion = -1;
+  $('controlsSteps').hidden = false;
+  $('editHint').hidden = false;
+  renderSurfaceTabs();
+  updateShowUI();
+  renderTilePicker();
+  updateEditUI();
+  updateDetectSummary();
+  requestOverlay();
   return true;
 }
 
-function updateDetectUI() {
+function updateDetectSummary() {
   const el = $('detectSummary');
+  const floor = scene.filter((e) => e.kind === 'floor').length;
+  const walls = scene.filter((e) => e.kind === 'wall').length;
   const bits = [];
-  if (detection.floor) bits.push('<span class="det ok">Floor detected</span>');
-  if (detection.wall) bits.push('<span class="det ok">Wall detected</span>');
-  if (!detection.floor) bits.push('<span class="det miss">Floor not found</span>');
-  if (!detection.wall) bits.push('<span class="det miss">Wall not found</span>');
+  if (floor) bits.push('<span class="det ok">Floor detected</span>');
+  else bits.push('<span class="det miss">Floor not found</span>');
+  if (walls) bits.push(`<span class="det ok">${walls === 1 ? 'Wall' : walls + ' walls'} detected</span>`);
+  else bits.push('<span class="det miss">Wall not found</span>');
   el.innerHTML = bits.join('');
   el.hidden = false;
-
-  const chips = document.querySelectorAll('#targetGroup [data-target]');
-  chips.forEach((btn) => {
-    const t = btn.dataset.target;
-    btn.disabled = !isTargetAvailable(t);
-  });
-  if (!isTargetAvailable(target)) {
-    target = detection.floor && detection.wall ? 'both' : detection.floor ? 'floor' : 'wall';
-  }
-  chips.forEach((btn) => btn.classList.toggle('active', btn.dataset.target === target));
-  renderPickers();
 }
 
-function renderPickers() {
-  const holder = $('tilePickers');
-  const scrolls = {};
-  holder.querySelectorAll('.tile-strip').forEach((s) => { scrolls[s.dataset.surface] = s.scrollLeft; });
+// -------------------------------------------------------------------- UI: surfaces & tiles
+
+function renderSurfaceTabs() {
+  const holder = $('surfaceTabs');
   holder.innerHTML = '';
-  const surfaces = activeSurfaces();
+  for (const entry of scene) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'surface-tab' + (entry.id === activeId ? ' active' : '');
+    b.dataset.surface = entry.id;
+    b.textContent = entry.label;
+    b.setAttribute('aria-pressed', String(entry.id === activeId));
+    b.addEventListener('click', () => setActiveSurface(entry.id));
+    holder.append(b);
+  }
+}
 
-  for (const surface of surfaces) {
-    const list = catalog.filter((t) => t.surfaces.includes(surface));
-    if (!list.length) continue;
-    if (!list.some((t) => t.id === selected[surface])) {
-      selected[surface] = list.some((t) => t.id === DEFAULTS[surface]) ? DEFAULTS[surface] : list[0].id;
-      sizeIdx[surface] = 0;
-    }
-    const tile = list.find((t) => t.id === selected[surface]);
+function setActiveSurface(id) {
+  if (!scene.some((e) => e.id === id)) return;
+  activeId = id;
+  dragHandle = -1;
+  if (painting) painting = false;
+  renderSurfaceTabs();
+  renderTilePicker();
+  updateEditUI();
+  requestOverlay();
+}
 
-    const block = document.createElement('div');
-    block.className = 'picker';
+function updateShowUI() {
+  const hasFloor = scene.some((e) => e.kind === 'floor');
+  const hasWalls = scene.some((e) => e.kind === 'wall');
+  if (showMode === 'floor' && !hasFloor) showMode = 'all';
+  if (showMode === 'walls' && !hasWalls) showMode = 'all';
+  document.querySelectorAll('#showGroup [data-show]').forEach((btn) => {
+    const mode = btn.dataset.show;
+    btn.disabled = (mode === 'floor' && !hasFloor) || (mode === 'walls' && !hasWalls);
+    btn.classList.toggle('active', mode === showMode);
+  });
+}
 
-    const head = document.createElement('div');
-    head.className = 'picker-head';
-    const label = document.createElement('span');
-    label.className = 'picker-label';
-    label.textContent = surface === 'floor' ? 'Floor tile' : 'Wall tile';
-    const sizeSel = document.createElement('select');
-    sizeSel.className = 'select mini';
-    sizeSel.setAttribute('aria-label', `${surface} tile size`);
-    tile.sizes.forEach((sz, i) => {
-      const opt = document.createElement('option');
-      opt.value = String(i); opt.textContent = sz.label;
-      sizeSel.append(opt);
-    });
-    sizeSel.value = String(Math.min(sizeIdx[surface], tile.sizes.length - 1));
-    sizeSel.addEventListener('change', () => {
-      sizeIdx[surface] = Number(sizeSel.value);
+function setShowMode(mode) {
+  showMode = mode;
+  updateShowUI();
+  // If the active surface is hidden, switch to a visible one.
+  const visible = visibleEntries();
+  if (visible.length && !visible.some((e) => e.id === activeId)) {
+    setActiveSurface(visible[0].id);
+  }
+  updateEnquiryLink();
+  scheduleRender();
+  requestOverlay();
+}
+
+function renderTilePicker() {
+  const entry = activeEntry();
+  const holder = $('tileStrip');
+  if (!entry) { holder.innerHTML = ''; return; }
+  const list = tilesFor(entry.kind);
+  if (!list.length) { holder.innerHTML = ''; return; }
+  if (!list.some((t) => t.id === entry.state.tileId)) {
+    entry.state = defaultState(entry.kind);
+  }
+  $('tileLabel').textContent = `${entry.label} tile`;
+
+  holder.innerHTML = '';
+  for (const t of list) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile-opt' + (t.id === entry.state.tileId ? ' active' : '');
+    b.dataset.tile = t.id;
+    b.title = `${t.name} (${t.code})`;
+    b.setAttribute('aria-pressed', String(t.id === entry.state.tileId));
+    const img = document.createElement('img');
+    img.src = t.image; img.alt = ''; img.loading = 'lazy';
+    const span = document.createElement('span');
+    span.textContent = t.name;
+    b.append(img, span);
+    b.addEventListener('click', () => {
+      const first = t.sizes && t.sizes[0] ? t.sizes[0] : { w: 600, h: 1200, pattern: 'grid' };
+      entry.state.tileId = t.id;
+      entry.state.sizeKey = sizeKeyOf(first);
+      entry.state.customW = first.w;
+      entry.state.customH = first.h;
+      renderTilePicker();
       updateEnquiryLink();
       scheduleRender();
     });
-    head.append(label, sizeSel);
+    holder.append(b);
+  }
+  holder.scrollLeft = tileScroll.get(entry.id) || 0;
+  holder.onscroll = () => tileScroll.set(entry.id, holder.scrollLeft);
 
-    const strip = document.createElement('div');
-    strip.className = 'tile-strip';
-    strip.dataset.surface = surface;
-    for (const t of list) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'tile-opt' + (t.id === selected[surface] ? ' active' : '');
-      b.title = `${t.name} (${t.code})`;
-      const img = document.createElement('img');
-      img.src = t.image; img.alt = ''; img.loading = 'lazy';
-      const span = document.createElement('span');
-      span.textContent = t.name;
-      b.append(img, span);
-      b.addEventListener('click', () => {
-        selected[surface] = t.id;
-        sizeIdx[surface] = 0;
-        renderPickers();
-        updateEnquiryLink();
-        scheduleRender();
-      });
-      strip.append(b);
+  renderSizeOptions(entry);
+}
+
+function renderSizeOptions(entry) {
+  const tile = getTile(entry.state.tileId);
+  const sel = $('sizeSel');
+  sel.innerHTML = '';
+  if (!tile) return;
+  const opts = sizeOptionsFor(tile);
+  for (const o of opts) {
+    const el = document.createElement('option');
+    el.value = o.key;
+    el.textContent = o.label;
+    sel.append(el);
+  }
+  const custom = document.createElement('option');
+  custom.value = 'custom';
+  custom.textContent = 'Custom size (mm)…';
+  sel.append(custom);
+  if (entry.state.sizeKey !== 'custom' && !opts.some((o) => o.key === entry.state.sizeKey)) {
+    entry.state.sizeKey = opts[0].key;
+  }
+  sel.value = entry.state.sizeKey;
+  $('customW').value = String(entry.state.customW);
+  $('customH').value = String(entry.state.customH);
+  $('scaleRange').value = String(Math.round(entry.state.scale * 100));
+  $('scaleVal').textContent = `${Math.round(entry.state.scale * 100)}%`;
+  syncCustomDims();
+}
+
+function syncCustomDims() {
+  const entry = activeEntry();
+  $('customDims').hidden = !entry || entry.state.sizeKey !== 'custom';
+}
+
+// -------------------------------------------------------------------- editing UI
+
+function brushRadiusPx() {
+  const W = current ? current.W : BRUSH_BASE_WIDTH;
+  return Math.max(2, (brushPx * (W / BRUSH_BASE_WIDTH)) / 2);
+}
+
+function updateEditUI() {
+  const hasActive = !!activeEntry();
+  document.querySelectorAll('#editToolbar [data-mode]').forEach((b) => {
+    const on = b.dataset.mode === editMode && hasActive;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.disabled = !hasActive;
+  });
+  $('resetSurfaceBtn').disabled = !hasActive;
+  $('brushRange').disabled = !(editMode === 'erase' || editMode === 'add');
+  const wrap = $('canvasWrap');
+  wrap.classList.toggle('editing', editMode !== 'none' && hasActive);
+  wrap.classList.toggle('mode-corners', editMode === 'corners');
+  wrap.classList.toggle('mode-brush', editMode === 'erase' || editMode === 'add');
+  const hint = $('editHint');
+  if (editMode === 'corners') hint.textContent = 'Corner handles drag karke tile perspective theek karo.';
+  else if (editMode === 'erase') hint.textContent = 'Photo par paint karke selected surface se tile hatao.';
+  else if (editMode === 'add') hint.textContent = 'Photo par paint karke selected surface mein tile add karo.';
+  else hint.textContent = 'Auto-detect galat ho to Adjust Corners ya Erase/Add use karo; Reset se auto wapas.';
+}
+
+function setEditMode(mode) {
+  editMode = editMode === mode ? 'none' : mode;
+  dragHandle = -1;
+  painting = false;
+  lastPaint = null;
+  if (editMode === 'none') { cursorX = -1; cursorY = -1; }
+  updateEditUI();
+  requestOverlay();
+}
+
+function resetActiveSurface() {
+  const entry = activeEntry();
+  if (!entry || !current || !lighting) return;
+  resetSurface(entry.surf, lighting, current.W, current.H);
+  entry.maskVersion++;
+  requestOverlay();
+  scheduleRender();
+}
+
+// -------------------------------------------------------------------- overlay
+
+function requestOverlay() {
+  if (overlayPending) return;
+  overlayPending = true;
+  requestAnimationFrame(() => {
+    overlayPending = false;
+    drawOverlay();
+  });
+}
+
+function clearOverlay() {
+  if (!overlay.width || !overlay.height) return;
+  overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
+}
+
+function buildMaskTint(entry) {
+  const W = current.W, H = current.H, N = W * H;
+  const data = new Uint8ClampedArray(N * 4);
+  const alpha = entry.surf.alpha;
+  for (let i = 0; i < N; i++) {
+    const a = alpha[i];
+    if (a <= 0.02) continue;
+    const o = i * 4;
+    data[o] = 212; data[o + 1] = 175; data[o + 2] = 55;
+    data[o + 3] = Math.round(Math.min(1, a) * 92);
+  }
+  if (maskCanvas.width !== W || maskCanvas.height !== H) {
+    maskCanvas.width = W; maskCanvas.height = H;
+  }
+  maskCtx.putImageData(new ImageData(data, W, H), 0, 0);
+  maskBuiltFor = entry.id;
+  maskBuiltVersion = entry.maskVersion;
+}
+
+function drawOverlay() {
+  if (!current) { clearOverlay(); return; }
+  const entry = activeEntry();
+  overlayCtx.clearRect(0, 0, current.W, current.H);
+  if (!entry || editMode === 'none') return;
+
+  if (maskBuiltFor !== entry.id || maskBuiltVersion !== entry.maskVersion) {
+    buildMaskTint(entry);
+  }
+  overlayCtx.drawImage(maskCanvas, 0, 0);
+
+  const rect = overlay.getBoundingClientRect();
+  const sx = rect.width ? current.W / rect.width : 1;
+  const quad = entry.surf.quad;
+  overlayCtx.save();
+  overlayCtx.lineJoin = 'round';
+  overlayCtx.beginPath();
+  overlayCtx.moveTo(quad[0].x, quad[0].y);
+  for (let i = 1; i < 4; i++) overlayCtx.lineTo(quad[i].x, quad[i].y);
+  overlayCtx.closePath();
+  overlayCtx.lineWidth = 4 * sx;
+  overlayCtx.strokeStyle = 'rgba(11,13,16,0.65)';
+  overlayCtx.stroke();
+  overlayCtx.lineWidth = 2 * sx;
+  overlayCtx.strokeStyle = '#d4af37';
+  overlayCtx.stroke();
+
+  if (editMode === 'corners') {
+    for (let i = 0; i < 4; i++) {
+      const r = (dragHandle === i ? 11 : 9) * sx;
+      overlayCtx.beginPath();
+      overlayCtx.arc(quad[i].x, quad[i].y, r, 0, Math.PI * 2);
+      overlayCtx.fillStyle = '#f5f2eb';
+      overlayCtx.fill();
+      overlayCtx.lineWidth = 2.5 * sx;
+      overlayCtx.strokeStyle = '#d4af37';
+      overlayCtx.stroke();
+      overlayCtx.beginPath();
+      overlayCtx.arc(quad[i].x, quad[i].y, r * 0.35, 0, Math.PI * 2);
+      overlayCtx.fillStyle = '#111316';
+      overlayCtx.fill();
     }
-
-    block.append(head, strip);
-    holder.append(block);
-    if (scrolls[surface]) strip.scrollLeft = scrolls[surface];
+  } else if ((editMode === 'erase' || editMode === 'add') && cursorX >= 0) {
+    const r = brushRadiusPx();
+    overlayCtx.beginPath();
+    overlayCtx.arc(cursorX, cursorY, r, 0, Math.PI * 2);
+    overlayCtx.fillStyle = editMode === 'add' ? 'rgba(212,175,55,0.16)' : 'rgba(255,107,107,0.14)';
+    overlayCtx.fill();
+    overlayCtx.lineWidth = 3 * sx;
+    overlayCtx.strokeStyle = 'rgba(11,13,16,0.6)';
+    overlayCtx.stroke();
+    overlayCtx.lineWidth = 1.6 * sx;
+    overlayCtx.strokeStyle = editMode === 'add' ? '#d4af37' : '#ff9d9d';
+    overlayCtx.stroke();
   }
-  updateEnquiryLink();
+  overlayCtx.restore();
 }
 
-function enquiryText() {
-  const parts = [];
-  for (const surface of activeSurfaces()) {
-    if (!prepared[surface]) continue;
-    const tile = getTile(selected[surface]);
-    if (!tile) continue;
-    const sz = tile.sizes[Math.min(sizeIdx[surface], tile.sizes.length - 1)];
-    parts.push(`${surface === 'floor' ? 'Floor' : 'Wall'}: ${tile.name} (${tile.code}, ${sz.label})`);
+function eventToImage(e) {
+  const rect = overlay.getBoundingClientRect();
+  const W = current.W, H = current.H;
+  const x = ((e.clientX - rect.left) * W) / Math.max(1, rect.width);
+  const y = ((e.clientY - rect.top) * H) / Math.max(1, rect.height);
+  return { x, y, sx: rect.width ? W / rect.width : 1 };
+}
+
+function stampCircle(entry, cx, cy, r, add) {
+  const W = current.W, H = current.H;
+  const alpha = entry.surf.alpha;
+  const x0 = Math.max(0, Math.floor(cx - r - 1));
+  const x1 = Math.min(W - 1, Math.ceil(cx + r + 1));
+  const y0 = Math.max(0, Math.floor(cy - r - 1));
+  const y1 = Math.min(H - 1, Math.ceil(cy + r + 1));
+  for (let y = y0; y <= y1; y++) {
+    const dy = y + 0.5 - cy;
+    for (let x = x0; x <= x1; x++) {
+      const dx = x + 0.5 - cx;
+      const d = Math.hypot(dx, dy);
+      if (d >= r + 0.5) continue;
+      const cov = d <= r - 0.5 ? 1 : Math.max(0, Math.min(1, r + 0.5 - d));
+      const i = y * W + x;
+      if (add) {
+        if (cov > alpha[i]) alpha[i] = cov;
+      } else {
+        alpha[i] *= 1 - cov;
+        if (alpha[i] < 0.004) alpha[i] = 0;
+      }
+    }
   }
-  if (!parts.length) return 'Hi MIZAAJ SPACES, I want tile details and a quote.';
-  return `Hi MIZAAJ SPACES, I tried tiles in my room — ${parts.join('; ')}. Please share price and availability. Preview: https://saddaum.github.io/Tile-start-up/visualizer.html`;
 }
 
-function updateEnquiryLink() {
-  const wa = $('waBtn');
-  if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(enquiryText());
+function stampLine(entry, x0, y0, x1, y1, add) {
+  const r = brushRadiusPx();
+  const dist = Math.hypot(x1 - x0, y1 - y0);
+  const steps = Math.max(1, Math.ceil(dist / Math.max(0.75, r * 0.35)));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    stampCircle(entry, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r, add);
+  }
+  entry.maskVersion++;
+  requestOverlay();
+  scheduleRender();
 }
+
+overlay.addEventListener('pointerdown', (e) => {
+  if (!current) return;
+  const entry = activeEntry();
+  if (!entry || editMode === 'none') return;
+  const pos = eventToImage(e);
+  if (editMode === 'corners') {
+    const hit = 20 * pos.sx;
+    let best = -1, bestD = Infinity;
+    for (let i = 0; i < 4; i++) {
+      const q = entry.surf.quad[i];
+      const d = Math.hypot(q.x - pos.x, q.y - pos.y);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    if (bestD <= hit) {
+      dragHandle = best;
+      overlay.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      requestOverlay();
+    }
+  } else if (editMode === 'erase' || editMode === 'add') {
+    painting = true;
+    cursorX = pos.x; cursorY = pos.y;
+    lastPaint = { x: pos.x, y: pos.y };
+    overlay.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    stampLine(entry, pos.x, pos.y, pos.x, pos.y, editMode === 'add');
+  }
+});
+
+overlay.addEventListener('pointermove', (e) => {
+  if (!current) return;
+  const entry = activeEntry();
+  if (!entry || editMode === 'none') return;
+  const pos = eventToImage(e);
+  if (editMode === 'corners') {
+    if (dragHandle >= 0) {
+      const x = Math.max(0, Math.min(current.W, pos.x));
+      const y = Math.max(0, Math.min(current.H, pos.y));
+      const quad = entry.surf.quad.map((q, i) => (i === dragHandle ? { x, y } : { x: q.x, y: q.y }));
+      if (setSurfaceQuad(entry.surf, quad)) scheduleRender();
+      requestOverlay();
+    }
+  } else if (editMode === 'erase' || editMode === 'add') {
+    cursorX = pos.x; cursorY = pos.y;
+    if (painting) {
+      const x = Math.max(0, Math.min(current.W, pos.x));
+      const y = Math.max(0, Math.min(current.H, pos.y));
+      const from = lastPaint || { x, y };
+      stampLine(entry, from.x, from.y, x, y, editMode === 'add');
+      lastPaint = { x, y };
+    } else {
+      requestOverlay();
+    }
+  }
+});
+
+function finishPointer(e) {
+  if (!current) return;
+  const entry = activeEntry();
+  if (dragHandle >= 0) {
+    dragHandle = -1;
+    requestOverlay();
+  }
+  if (painting) {
+    painting = false;
+    lastPaint = null;
+    if (entry && lighting) refreshSurfaceLighting(entry.surf, lighting, current.W, current.H);
+    scheduleRender();
+  }
+  if (overlay.hasPointerCapture && overlay.hasPointerCapture(e.pointerId)) {
+    overlay.releasePointerCapture(e.pointerId);
+  }
+  requestOverlay();
+}
+overlay.addEventListener('pointerup', finishPointer);
+overlay.addEventListener('pointercancel', finishPointer);
+overlay.addEventListener('pointerleave', () => {
+  if (!painting && dragHandle < 0) {
+    cursorX = -1; cursorY = -1;
+    requestOverlay();
+  }
+});
+
+// -------------------------------------------------------------------- rendering
 
 async function getTexture(tile) {
   if (texCache.has(tile.id)) return texCache.get(tile.id);
@@ -351,7 +770,7 @@ async function getTexture(tile) {
   tmpCtx.imageSmoothingQuality = 'high';
   tmpCtx.drawImage(img, 0, 0, 512, 512);
   const data = tmpCtx.getImageData(0, 0, 512, 512).data;
-  const tex = { width: 512, height: 512, data };
+  const tex = buildTexturePyramid(data, 512, 512);
   texCache.set(tile.id, tex);
   return tex;
 }
@@ -362,44 +781,66 @@ function scheduleRender() {
 }
 
 async function doRender() {
-  if (!current) return;
-  const surfaces = activeSurfaces().filter((s) => prepared[s]);
-  if (!surfaces.length) return;
+  if (!current || !scene.length) return;
+  if (rendering) { renderQueued = true; return; }
+  rendering = true;
+  const photo = current;
   const seq = ++renderSeq;
   try {
-    const cfgs = {};
-    for (const s of surfaces) {
-      const tile = getTile(selected[s]);
+    const layers = [];
+    for (const entry of visibleEntries()) {
+      if (!entry.surf || !entry.state.tileId) continue;
+      const tile = getTile(entry.state.tileId);
       if (!tile) continue;
       const tex = await getTexture(tile);
-      const sz = tile.sizes[Math.min(sizeIdx[s], tile.sizes.length - 1)];
-      cfgs[s] = tileRenderConfig(tile, tex, {
-        widthMm: sz.w, heightMm: sz.h,
+      if (seq !== renderSeq || current !== photo) return;
+      const size = resolvedSize(entry);
+      const cfg = tileRenderConfig(tile, tex, {
+        widthMm: size.w, heightMm: size.h,
         groutMm: groutMode === 'default' ? tile.groutMm : Number(groutMode),
         groutColor: tile.groutColor,
         variation,
-        pattern: patternMode === 'default' ? sz.pattern : patternMode
+        pattern: patternMode === 'default' ? size.pattern : patternMode,
+        scale: entry.state.scale
       });
+      layers.push({ surface: entry.surf, cfg });
     }
-    if (seq !== renderSeq || !current) return;
-    const out = renderScene({
-      baseData: current.baseData, width: current.W, height: current.H,
-      floor: surfaces.includes('floor') ? prepared.floor : null,
-      floorCfg: cfgs.floor || null,
-      wall: surfaces.includes('wall') ? prepared.wall : null,
-      wallCfg: cfgs.wall || null
+    if (seq !== renderSeq || current !== photo) return;
+    const out = renderSurfaces({
+      baseData: photo.baseData, width: photo.W, height: photo.H, layers
     });
-    ctx.putImageData(new ImageData(out, current.W, current.H), 0, 0);
+    if (seq !== renderSeq || current !== photo) return;
+    ctx.putImageData(new ImageData(out, photo.W, photo.H), 0, 0);
     updateEnquiryLink();
     updateActions();
   } catch (err) {
     console.error(err);
     showNotice('Render fail hua: ' + (err && err.message ? err.message : err), true);
+  } finally {
+    rendering = false;
+    if (renderQueued) { renderQueued = false; scheduleRender(); }
   }
 }
 
+function enquiryText() {
+  const parts = [];
+  for (const entry of visibleEntries()) {
+    const tile = getTile(entry.state.tileId);
+    if (!tile) continue;
+    const size = resolvedSize(entry);
+    parts.push(`${entry.label}: ${tile.name} (${tile.code}, ${size.w}×${size.h} mm)`);
+  }
+  if (!parts.length) return 'Hi MIZAAJ SPACES, I want tile details and a quote.';
+  return `Hi MIZAAJ SPACES, I tried tiles in my room — ${parts.join('; ')}. Please share price and availability. Preview: https://saddaum.github.io/Tile-start-up/visualizer.html`;
+}
+
+function updateEnquiryLink() {
+  const wa = $('waBtn');
+  if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(enquiryText());
+}
+
 function updateActions() {
-  const ready = !!(current && (prepared.floor || prepared.wall));
+  const ready = !!(current && scene.length);
   $('downloadBtn').disabled = !ready;
   $('shareBtn').disabled = !ready;
   $('waBtn').classList.toggle('disabled', !ready);
@@ -408,18 +849,30 @@ function updateActions() {
 
 function updateLoadedUI() {
   $('emptyState').hidden = true;
-  canvas.hidden = false;
+  $('canvasStack').hidden = false;
   $('photoTools').hidden = false;
 }
 
 function resetForPhoto() {
   renderSeq++;
   clearTimeout(renderTimer);
-  prepared = { floor: null, wall: null };
-  detection = { floor: false, wall: false };
+  scene = [];
+  lighting = null;
+  activeId = null;
+  showMode = 'all';
+  editMode = 'none';
+  dragHandle = -1;
+  painting = false;
+  lastPaint = null;
+  cursorX = -1; cursorY = -1;
+  maskBuiltFor = null;
+  maskBuiltVersion = -1;
+  $('controlsSteps').hidden = true;
+  $('editHint').hidden = true;
   $('detectSummary').hidden = true;
   $('detectSummary').innerHTML = '';
-  document.querySelectorAll('#targetGroup [data-target]').forEach((b) => { b.disabled = false; });
+  $('canvasWrap').classList.remove('editing', 'mode-corners', 'mode-brush');
+  clearOverlay();
   updateActions();
 }
 
@@ -428,27 +881,27 @@ async function handlePhoto(source) {
   resetForPhoto();
   showNotice('');
   setStatus('Photo load ho rahi hai…');
-  document.querySelectorAll('#targetGroup [data-target]').forEach((b) => { b.disabled = true; });
   try {
     const photo = await openPhoto(source);
     if (gen !== generation) return;
     current = photo;
     canvas.width = photo.W; canvas.height = photo.H;
+    overlay.width = photo.W; overlay.height = photo.H;
     ctx.putImageData(new ImageData(photo.baseData, photo.W, photo.H), 0, 0);
     updateLoadedUI();
 
     const det = await detectRoom(photo, source, gen);
     if (gen !== generation || !det) return;
-    if (!prepareDetection(photo, det, gen)) return;
-    if (!detection.floor && !detection.wall) {
+    if (!buildScene(photo, det, gen)) {
       throw new Error('Is photo mein clear floor ya wall nahi mila. Seedhi (straight-on) room photo try karo jisme floor aur deewar dono dikhein.');
     }
-    updateDetectUI();
     await doRender();
     if (gen !== generation) return;
-    const missing = !detection.floor ? ' Floor detect nahi hua — wall-only preview dikh raha hai.' :
-      !detection.wall ? ' Wall detect nahi hua — floor-only preview dikh raha hai.' : '';
-    if (missing) showNotice(missing.trim(), false);
+    const hasFloor = scene.some((e) => e.kind === 'floor');
+    const hasWalls = scene.some((e) => e.kind === 'wall');
+    const missing = !hasFloor ? 'Floor detect nahi hua — wall-only preview dikh raha hai.' :
+      !hasWalls ? 'Wall detect nahi hua — floor-only preview dikh raha hai.' : '';
+    if (missing) showNotice(missing, false);
     setStatus('');
   } catch (err) {
     if (gen !== generation) return;
@@ -462,7 +915,6 @@ async function handlePhoto(source) {
       true
     );
     updateActions();
-    document.querySelectorAll('#targetGroup [data-target]').forEach((b) => { b.disabled = true; });
   }
 }
 
@@ -526,22 +978,70 @@ function bindEvents() {
     e.target.value = '';
     if (file) handlePhoto({ file });
   });
-  document.querySelectorAll('#targetGroup [data-target]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (btn.disabled) return;
-      target = btn.dataset.target;
-      document.querySelectorAll('#targetGroup [data-target]').forEach((b) => b.classList.toggle('active', b === btn));
-      renderPickers();
-      updateEnquiryLink();
-      scheduleRender();
-    });
+
+  $('surfaceTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-surface]');
+    if (btn) setActiveSurface(btn.dataset.surface);
   });
+
+  $('showGroup').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-show]');
+    if (btn && !btn.disabled) setShowMode(btn.dataset.show);
+  });
+
+  document.querySelectorAll('#editToolbar [data-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => setEditMode(btn.dataset.mode));
+  });
+  $('resetSurfaceBtn').addEventListener('click', resetActiveSurface);
+
+  $('brushRange').addEventListener('input', (e) => {
+    brushPx = Number(e.target.value) || 56;
+    $('brushVal').textContent = `${brushPx} px`;
+    requestOverlay();
+  });
+
+  $('sizeSel').addEventListener('change', (e) => {
+    const entry = activeEntry();
+    if (!entry) return;
+    entry.state.sizeKey = e.target.value;
+    if (entry.state.sizeKey === 'custom') {
+      entry.state.customW = Number($('customW').value) || entry.state.customW || 600;
+      entry.state.customH = Number($('customH').value) || entry.state.customH || 600;
+    }
+    syncCustomDims();
+    updateEnquiryLink();
+    scheduleRender();
+  });
+
+  const onCustomDim = () => {
+    const entry = activeEntry();
+    if (!entry) return;
+    const clamp = (v) => Math.min(5000, Math.max(50, Math.round(Number(v) || 600)));
+    entry.state.customW = clamp($('customW').value);
+    entry.state.customH = clamp($('customH').value);
+    updateEnquiryLink();
+    scheduleRender();
+  };
+  $('customW').addEventListener('change', onCustomDim);
+  $('customH').addEventListener('change', onCustomDim);
+
+  $('scaleRange').addEventListener('input', (e) => {
+    const entry = activeEntry();
+    if (!entry) return;
+    const pct = Number(e.target.value) || 100;
+    entry.state.scale = pct / 100;
+    $('scaleVal').textContent = `${pct}%`;
+    scheduleRender();
+  });
+
   $('groutSel').addEventListener('change', (e) => { groutMode = e.target.value; scheduleRender(); });
   $('varSel').addEventListener('change', (e) => { variation = Number(e.target.value); scheduleRender(); });
   $('patternSel').addEventListener('change', (e) => { patternMode = e.target.value; scheduleRender(); });
   $('downloadBtn').addEventListener('click', downloadCanvas);
   $('shareBtn').addEventListener('click', shareCanvas);
   $('waBtn').addEventListener('click', (e) => { if ($('waBtn').classList.contains('disabled')) e.preventDefault(); });
+
+  window.addEventListener('resize', () => requestOverlay());
 }
 
 async function init() {
@@ -561,30 +1061,9 @@ async function init() {
   }
   const params = new URLSearchParams(location.search);
   const tileId = params.get('tile');
-  const surf = params.get('surface');
   if (tileId) {
-    const tile = getTile(tileId);
-    if (tile) {
-      if (surf === 'floor' || surf === 'wall' || surf === 'both') {
-        target = surf;
-        if (tile.surfaces.includes(surf)) selected[surf] = tile.id;
-        else {
-          target = tile.surfaces.length === 1 ? tile.surfaces[0] : 'both';
-          if (tile.surfaces.includes('floor')) selected.floor = tile.id;
-          if (tile.surfaces.includes('wall')) selected.wall = tile.id;
-        }
-      } else if (tile.surfaces.length === 1) {
-        target = tile.surfaces[0];
-        selected[target] = tile.id;
-      } else {
-        target = 'both';
-        selected.floor = tile.id;
-        selected.wall = tile.id;
-      }
-      document.querySelectorAll('#targetGroup [data-target]').forEach((b) => b.classList.toggle('active', b.dataset.target === target));
-    }
+    pendingDeepLink = { tileId, surface: params.get('surface') };
   }
-  renderPickers();
   updateEnquiryLink();
 }
 

@@ -128,11 +128,33 @@
       overflow: hidden;
     }
 
+    .canvas-stack {
+      position: relative;
+      width: 100%;
+      line-height: 0;
+    }
+
     #preview {
       display: block;
       width: 100%;
       height: auto;
     }
+
+    #overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .canvas-wrap.mode-corners #overlay,
+    .canvas-wrap.mode-brush #overlay {
+      pointer-events: auto;
+    }
+    .canvas-wrap.mode-corners #overlay { cursor: crosshair; }
+    .canvas-wrap.mode-brush #overlay { cursor: none; }
 
     .empty {
       width: 100%;
@@ -225,6 +247,11 @@
       font-weight: 600;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
+    .status-pill span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     .spinner {
       width: 12px;
@@ -271,6 +298,12 @@
     }
 
     .photo-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .edit-hint {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
 
     .privacy-note { margin-top: 10px; font-size: 0.73rem; color: #6f7785; }
 
@@ -348,6 +381,7 @@
       justify-content: center;
     }
     .step-head h2 { font-size: 1.02rem; }
+    .step-sub { font-size: 0.74rem; color: var(--muted); margin-top: -4px; }
 
     .photo-actions .btn { width: 100%; }
 
@@ -378,6 +412,27 @@
     .sample-chip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: block; }
     .sample-chip:hover { border-color: rgba(212, 175, 55, 0.55); color: var(--text); }
 
+    .surface-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .surface-tab {
+      flex: 1 1 auto;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1014;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .surface-tab:hover { border-color: rgba(212, 175, 55, 0.4); color: var(--text); }
+    .surface-tab.active {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold);
+    }
+
     .seg {
       display: flex;
       gap: 4px;
@@ -402,7 +457,56 @@
     .seg button.active { background: var(--gold); color: #111316; }
     .seg button:disabled { opacity: 0.32; cursor: not-allowed; }
 
-    .pickers { display: flex; flex-direction: column; gap: 14px; }
+    .edit-toolbar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .tool-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1014;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .tool-btn:hover { border-color: rgba(212, 175, 55, 0.4); color: var(--text); }
+    .tool-btn.active {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold);
+    }
+    .tool-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .edit-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .edit-row .btn { flex: 1 1 auto; }
+    .brush-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .brush-row output { min-width: 42px; text-align: right; color: var(--text); }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 0;
+      accent-color: var(--gold);
+      height: 20px;
+    }
+
+    .pickers { display: flex; flex-direction: column; gap: 12px; }
     .picker-head {
       display: flex;
       align-items: center;
@@ -463,13 +567,30 @@
       box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.18);
     }
 
+    .size-row { display: flex; flex-direction: column; gap: 8px; }
+    .size-row .select { width: 100%; }
+    .custom-dims { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .field .select { width: 100%; }
+    .field input[type="number"] {
+      width: 100%;
+      background: #0d1014;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font: inherit;
+      font-size: 0.8rem;
+      color-scheme: dark;
+    }
+    .scale-row { display: flex; align-items: center; gap: 9px; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .scale-row output { min-width: 42px; text-align: right; color: var(--text); }
+
     .details-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
       gap: 8px;
     }
-    .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
-    .field .select { width: 100%; }
 
     .panel-actions { display: flex; flex-direction: column; gap: 8px; }
     .tiny { font-size: 0.72rem; color: #6f7785; line-height: 1.45; }
@@ -510,6 +631,7 @@
       .empty { padding: 24px 14px 20px; }
       .photo-tools .btn { flex: 1; }
       .nav-links { gap: 12px; }
+      .tool-btn { font-size: 0.7rem; padding: 9px 4px; }
     }
   </style>
 </head>
@@ -529,26 +651,29 @@
 
   <main class="viz container">
     <div class="page-head">
-      <div class="eyebrow">AI Room Visualizer &bull; Demo</div>
+      <div class="eyebrow">AI Room Visualizer v2 &bull; Demo</div>
       <h1>Dekho tiles <span>aapke room mein</span></h1>
-      <p>Photo upload karo — AI floor aur wall apne aap detect karega. Koi corner mark karne ki zaroorat nahi.</p>
+      <p>Photo upload karo — AI floor, walls aur furniture apne aap pehchanega. Koi corner mark karne ki zaroorat nahi; galat ho to ek tap mein theek karo.</p>
     </div>
 
     <div class="viz-layout">
       <section class="stage-col" aria-label="Room preview">
-        <div class="canvas-wrap">
-          <canvas id="preview" aria-label="Room preview with selected tiles" hidden></canvas>
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="canvas-stack" id="canvasStack" hidden>
+            <canvas id="preview" aria-label="Room preview with selected tiles"></canvas>
+            <canvas id="overlay" aria-label="Editing overlay"></canvas>
+          </div>
 
           <div class="empty" id="emptyState">
             <div class="tile-motif" aria-hidden="true">
               <span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
             <h2>Apna room photo upload karo</h2>
-            <p>AI floor aur walls ko pehchan kar selected tiles ko exact perspective mein render karega.</p>
+            <p>AI floor aur walls ko pehchan kar selected tiles ko exact perspective mein render karega — bed, sofa, curtain, door aur decor ko chhod kar.</p>
             <label class="btn gold" for="fileInput">Upload Room Photo</label>
             <div class="sample-title">Ya sample room se try karo</div>
             <div class="sample-grid" id="sampleGrid"></div>
-            <p class="tiny">Demo tiles only &bull; Pehli baar AI model download hoga (~35 MB), phir browser mein cache ho jayega.</p>
+            <p class="tiny">Demo tiles only &bull; Pehli baar AI model download hoga (~55 MB), phir browser mein cache ho jayega.</p>
           </div>
 
           <div class="status-pill" id="statusPill" role="status" aria-live="polite" hidden>
@@ -559,6 +684,7 @@
 
         <div class="notice" id="notice" role="alert" hidden></div>
         <div class="detect-summary" id="detectSummary" hidden></div>
+        <p class="edit-hint" id="editHint" hidden>Auto-detect galat ho to Adjust Corners ya Erase/Add use karo; Reset se auto wapas.</p>
 
         <div class="photo-tools" id="photoTools" hidden>
           <label class="btn ghost small" for="fileInput">Change Photo</label>
@@ -579,52 +705,99 @@
           <div class="sample-row" id="sampleRow"></div>
         </section>
 
-        <section class="panel-step">
-          <div class="step-head"><span class="step-num">2</span><h2>Surface</h2></div>
-          <div class="seg" id="targetGroup" role="group" aria-label="Choose surface">
-            <button type="button" data-target="floor">Floor</button>
-            <button type="button" data-target="wall">Wall</button>
-            <button type="button" data-target="both" class="active">Both</button>
-          </div>
-        </section>
+        <div id="controlsSteps" hidden>
+          <section class="panel-step">
+            <div class="step-head"><span class="step-num">2</span><h2>Surface</h2></div>
+            <p class="step-sub">Kaun sa surface edit karna hai chuno.</p>
+            <div class="surface-tabs" id="surfaceTabs" role="group" aria-label="Detected surfaces"></div>
+            <div class="seg" id="showGroup" role="group" aria-label="Show surfaces">
+              <button type="button" data-show="all" class="active">All</button>
+              <button type="button" data-show="floor">Floor only</button>
+              <button type="button" data-show="walls">Walls only</button>
+            </div>
+          </section>
 
-        <section class="panel-step">
-          <div class="step-head"><span class="step-num">3</span><h2>Choose tiles</h2></div>
-          <div id="tilePickers" class="pickers"></div>
-        </section>
+          <section class="panel-step">
+            <div class="step-head"><span class="step-num">3</span><h2>Fine-tune detection</h2></div>
+            <div class="edit-toolbar" id="editToolbar" role="group" aria-label="Edit mode">
+              <button type="button" class="tool-btn" data-mode="corners">Adjust Corners</button>
+              <button type="button" class="tool-btn" data-mode="erase">Erase Tile</button>
+              <button type="button" class="tool-btn" data-mode="add">Add Tile</button>
+            </div>
+            <div class="edit-row">
+              <button type="button" class="btn ghost small" id="resetSurfaceBtn" disabled>Reset Auto</button>
+            </div>
+            <label class="brush-row">
+              <span>Brush</span>
+              <input type="range" id="brushRange" min="16" max="140" step="2" value="56" disabled />
+              <output id="brushVal">56 px</output>
+            </label>
+          </section>
 
-        <section class="panel-step">
-          <div class="step-head"><span class="step-num">4</span><h2>Finish details</h2></div>
-          <div class="details-grid">
-            <label class="field">
-              <span>Grout width</span>
-              <select class="select" id="groutSel">
-                <option value="default" selected>Tile default</option>
-                <option value="1">1 mm</option>
-                <option value="2">2 mm</option>
-                <option value="3">3 mm</option>
-                <option value="4">4 mm</option>
-                <option value="5">5 mm</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Tile variation</span>
-              <select class="select" id="varSel">
-                <option value="0.15">Low</option>
-                <option value="0.35" selected>Medium</option>
-                <option value="0.55">High</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Pattern</span>
-              <select class="select" id="patternSel">
-                <option value="default" selected>Tile default</option>
-                <option value="grid">Grid</option>
-                <option value="brick">Brick</option>
-              </select>
-            </label>
-          </div>
-        </section>
+          <section class="panel-step">
+            <div class="step-head"><span class="step-num">4</span><h2>Choose tile</h2></div>
+            <div id="tilePickers" class="pickers">
+              <div class="picker-head" style="margin-bottom:0">
+                <span class="picker-label" id="tileLabel">Surface tile</span>
+              </div>
+              <div class="tile-strip" id="tileStrip"></div>
+              <div class="size-row">
+                <label class="field">
+                  <span>Tile size</span>
+                  <select class="select" id="sizeSel"></select>
+                </label>
+                <div class="custom-dims" id="customDims" hidden>
+                  <label class="field">
+                    <span>Width (mm)</span>
+                    <input id="customW" type="number" min="50" max="5000" step="10" value="600" inputmode="numeric" />
+                  </label>
+                  <label class="field">
+                    <span>Height (mm)</span>
+                    <input id="customH" type="number" min="50" max="5000" step="10" value="1200" inputmode="numeric" />
+                  </label>
+                </div>
+                <div class="scale-row">
+                  <span>Scale</span>
+                  <input type="range" id="scaleRange" min="75" max="135" step="1" value="100" />
+                  <output id="scaleVal">100%</output>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel-step">
+            <div class="step-head"><span class="step-num">5</span><h2>Finish details</h2></div>
+            <div class="details-grid">
+              <label class="field">
+                <span>Grout width</span>
+                <select class="select" id="groutSel">
+                  <option value="default" selected>Tile default</option>
+                  <option value="1">1 mm</option>
+                  <option value="2">2 mm</option>
+                  <option value="3">3 mm</option>
+                  <option value="4">4 mm</option>
+                  <option value="5">5 mm</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Tile variation</span>
+                <select class="select" id="varSel">
+                  <option value="0.15">Low</option>
+                  <option value="0.35" selected>Medium</option>
+                  <option value="0.55">High</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Pattern</span>
+                <select class="select" id="patternSel">
+                  <option value="default" selected>Tile default</option>
+                  <option value="grid">Grid</option>
+                  <option value="brick">Brick</option>
+                </select>
+              </label>
+            </div>
+          </section>
+        </div>
 
         <div class="panel-actions">
           <a class="btn wa disabled" id="waBtn" href="https://wa.me/" target="_blank" rel="noopener" aria-disabled="true">Enquiry on WhatsApp</a>
