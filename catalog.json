@@ -1,0 +1,230 @@
+{
+  "demo": true,
+  "disclaimer": "Demo catalog: every tile texture here is procedurally generated for preview only, not a real manufacturer product. Replace catalog.json and tiles/ images with your real range before launch.",
+  "tiles": [
+    {
+      "id": "statuario-royal-vein",
+      "code": "MZ-01",
+      "name": "Statuario Royal Vein",
+      "collection": "Marble",
+      "finish": "Glossy",
+      "color": "White",
+      "image": "tiles/statuario-royal-vein.jpg",
+      "description": "High-gloss white marble with bold grey veins and soft gold accents for living rooms and lobbies.",
+      "surfaces": ["floor", "wall"],
+      "sizes": [
+        { "label": "600×1200 mm", "w": 600, "h": 1200, "pattern": "grid" },
+        { "label": "800×1600 mm", "w": 800, "h": 1600, "pattern": "grid" }
+      ],
+      "groutMm": 2,
+      "groutColor": "#b8b5ae",
+      "variation": 0.3,
+      "tags": ["living room", "lobby", "glossy marble"]
+    },
+    {
+      "id": "crema-marfil-classic",
+      "code": "MZ-02",
+      "name": "Crema Marfil Classic",
+      "collection": "Marble",
+      "finish": "Glossy",
+      "color": "Beige",
+      "image": "tiles/crema-marfil-classic.jpg",
+      "description": "Warm beige marble with quiet veins; a seamless large-format look for halls and bedrooms.",
+      "surfaces": ["floor", "wall"],
+      "sizes": [
+        { "label": "600×1200 mm", "w": 600, "h": 1200, "pattern": "grid" },
+        { "label": "800×1600 mm", "w": 800, "h": 1600, "pattern": "grid" }
+      ],
+      "groutMm": 2,
+      "groutColor": "#c4b69c",
+      "variation": 0.28,
+      "tags": ["bedroom", "hall", "beige marble"]
+    },
+    {
+      "id": "nero-marquina",
+      "code": "MZ-03",
+      "name": "Nero Marquina",
+      "collection": "Marble",
+      "finish": "Glossy",
+      "color": "Black",
+      "image": "tiles/nero-marquina.jpg",
+      "description": "Deep black marble with dramatic white veins for statement floors and accent walls.",
+      "surfaces": ["floor", "wall"],
+      "sizes": [
+        { "label": "600×1200 mm", "w": 600, "h": 1200, "pattern": "grid" },
+        { "label": "800×1600 mm", "w": 800, "h": 1600, "pattern": "grid" }
+      ],
+      "groutMm": 2,
+      "groutColor": "#2c2c2e",
+      "variation": 0.3,
+      "tags": ["bathroom", "accent wall", "black marble"]
+    },
+    {
+      "id": "emerald-verde",
+      "code": "MZ-04",
+      "name": "Emerald Verde",
+      "collection": "Marble",
+      "finish": "Glossy",
+      "color": "Green",
+      "image": "tiles/emerald-verde.jpg",
+      "description": "Rich green marble with pale veining; a jewel-like finish for feature walls and bath floors.",
+      "surfaces": ["floor", "wall"],
+      "sizes": [
+        { "label": "600×1200 mm", "w": 600, "h": 1200, "pattern": "grid" }
+      ],
+      "groutMm": 2,
+      "groutColor": "#1e3a2e",
+      "variation": 0.3,
+      "tags": ["bathroom", "feature wall", "green marble"]
+    },
+    {
+      "id": "travertine-sand",
+      "code": "MZ-05",
+      "name": "Travertine Sand",
+      "collection": "Stone",
+      "finish": "Matte",
+      "color": "Sand",
+      "image": "tiles/travertine-sand.jpg",
+      "description": "Soft linear travertine texture with an anti-glare matte finish for calm modern interiors.",
+      "surfaces": ["floor", "wall"],
+      "sizes": [
+        { "label": "600×1200 mm", "w": 600, "h": 1200, "pattern": "grid" },
+        { "label": "600×600 mm", "w": 600, "h": 600, "pattern": "grid" }
+      ],
+      "groutMm": 3,
+      "groutColor": "#b3a48c",
+      "variation": 0.35,
+      "tags": ["living room", "matte", "stone"]
+    },
+    {
+      "id": "pietra-basalt-grey",
+      "code": "MZ-06",
+      "name": "Pietra Basalt Grey",
+      "collection": "Stone",
+      "finish": "Matte",
+      "color": "Grey",
+      "image": "tiles/pietra-basalt-grey.jpg",
+      "description": "Dense charcoal basalt texture built for bathrooms, terraces and parking floors.",
+      "surfaces": ["floor", "wall"],
+      "sizes": [
+        { "label": "600×600 mm", "w": 600, "h": 600, "pattern": "grid" },
+        { "label": "300×600 mm", "w": 300, "h": 600, "pattern": "grid" }
+      ],
+      "groutMm": 3,
+      "groutColor": "#3f4347",
+      "variation": 0.3,
+      "tags": ["terrace", "bathroom", "anti-skid"]
+    },
+    {
+      "id": "concrete-loft-grey",
+      "code": "MZ-07",
+      "name": "Concrete Loft Grey",
+      "collection": "Concrete",
+      "finish": "Matte",
+      "color": "Grey",
+      "image": "tiles/concrete-loft-grey.jpg",
+      "description": "Industrial trowel-finished concrete look for lofts, studios and minimal living spaces.",
+      "surfaces": ["floor", "wall"],
+      "sizes": [
+        { "label": "600×600 mm", "w": 600, "h": 600, "pattern": "grid" },
+        { "label": "600×1200 mm", "w": 600, "h": 1200, "pattern": "grid" }
+      ],
+      "groutMm": 2.5,
+      "groutColor": "#8f8d88",
+      "variation": 0.35,
+      "tags": ["industrial", "loft", "matte"]
+    },
+    {
+      "id": "burma-teak-plank",
+      "code": "MZ-08",
+      "name": "Burma Teak Plank",
+      "collection": "Wood",
+      "finish": "Matte",
+      "color": "Brown",
+      "image": "tiles/burma-teak-plank.jpg",
+      "description": "Warm teak grain in a 200×1200 plank format with a natural matte wood feel.",
+      "surfaces": ["floor"],
+      "sizes": [
+        { "label": "200×1200 mm", "w": 200, "h": 1200, "pattern": "brick" }
+      ],
+      "groutMm": 1.5,
+      "groutColor": "#5a3d28",
+      "variation": 0.4,
+      "tags": ["bedroom", "living room", "wood plank"]
+    },
+    {
+      "id": "scandinavian-oak-plank",
+      "code": "MZ-09",
+      "name": "Scandinavian Oak",
+      "collection": "Wood",
+      "finish": "Matte",
+      "color": "Light Oak",
+      "image": "tiles/scandinavian-oak-plank.jpg",
+      "description": "Light oak plank with subtle grain for bright, airy bedrooms and living rooms.",
+      "surfaces": ["floor"],
+      "sizes": [
+        { "label": "200×1200 mm", "w": 200, "h": 1200, "pattern": "brick" }
+      ],
+      "groutMm": 1.5,
+      "groutColor": "#a08a6c",
+      "variation": 0.4,
+      "tags": ["bedroom", "scandinavian", "wood plank"]
+    },
+    {
+      "id": "terrazzo-confetti",
+      "code": "MZ-10",
+      "name": "Terrazzo Confetti",
+      "collection": "Terrazzo",
+      "finish": "Matte",
+      "color": "Multicolour",
+      "image": "tiles/terrazzo-confetti.jpg",
+      "description": "Playful terrazzo chips in terracotta, sage, charcoal and cream on a warm base.",
+      "surfaces": ["floor", "wall"],
+      "sizes": [
+        { "label": "600×600 mm", "w": 600, "h": 600, "pattern": "grid" },
+        { "label": "800×800 mm", "w": 800, "h": 800, "pattern": "grid" }
+      ],
+      "groutMm": 2.5,
+      "groutColor": "#c9c2b5",
+      "variation": 0.25,
+      "tags": ["cafe", "kitchen", "terrazzo"]
+    },
+    {
+      "id": "onyx-mist",
+      "code": "MZ-11",
+      "name": "Onyx Mist",
+      "collection": "Ceramic",
+      "finish": "Glossy",
+      "color": "Blue White",
+      "image": "tiles/onyx-mist.jpg",
+      "description": "Luminous pale blue onyx bands that bounce light around kitchens and bathrooms.",
+      "surfaces": ["wall"],
+      "sizes": [
+        { "label": "300×600 mm", "w": 300, "h": 600, "pattern": "grid" }
+      ],
+      "groutMm": 2,
+      "groutColor": "#d6dde1",
+      "variation": 0.3,
+      "tags": ["kitchen", "bathroom", "wall tile"]
+    },
+    {
+      "id": "zellige-sage",
+      "code": "MZ-12",
+      "name": "Zellige Sage",
+      "collection": "Ceramic",
+      "finish": "Glossy",
+      "color": "Green",
+      "image": "tiles/zellige-sage.jpg",
+      "description": "Hand-glazed sage green squares with soft tonal variation for textured feature walls.",
+      "surfaces": ["wall"],
+      "sizes": [
+        { "label": "100×100 mm", "w": 100, "h": 100, "pattern": "grid" },
+        { "label": "50×250 mm", "w": 50, "h": 250, "pattern": "brick" }
+      ],
+      "groutMm": 2,
+      "groutColor": "#d8d2c4",
+      "variation": 0.45,
+      "tags": ["kitchen", "bathroom", "green wall tile"]
+    }
+  ]
+}

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tile Product Catalog — Morbi &amp; Bhiwandi</title>
+  <meta name="description" content="MIZAAJ SPACES demo tile catalog — try tiles in your room with AI and send an enquiry." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -53,7 +54,6 @@
       margin: 0 auto;
     }
 
-    /* Compact Top Bar with Single Studio Button */
     header {
       position: sticky;
       top: 0;
@@ -93,6 +93,12 @@
       margin-top: 2px;
     }
 
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .btn-top-studio {
       display: inline-flex;
       align-items: center;
@@ -116,7 +122,27 @@
       transform: translateY(-1px);
     }
 
-    /* Original Hero Layout */
+    .btn-top-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.8rem;
+      line-height: 1;
+      white-space: nowrap;
+      padding: 9px 14px;
+      border-radius: 999px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-top-ghost:hover {
+      border-color: rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.08);
+    }
+
     .hero {
       position: relative;
       padding: 68px 0 58px;
@@ -171,21 +197,54 @@
     .hero p {
       color: var(--muted);
       font-size: 1.02rem;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
       max-width: 540px;
     }
 
-    .scroll-cue {
-      display: inline-flex;
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+      gap: 12px;
     }
 
-    /* Catalog Section */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--gold);
+      color: #111316;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 12px 22px;
+      border-radius: 999px;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-hero-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 11px 20px;
+      border-radius: 999px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-hero-ghost:hover {
+      border-color: rgba(212, 175, 55, 0.5);
+      background: rgba(212, 175, 55, 0.08);
+    }
+
     .catalog-section {
       padding: 52px 0 72px;
     }
@@ -196,7 +255,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 16px;
-      margin-bottom: 26px;
+      margin-bottom: 16px;
     }
 
     .section-label {
@@ -212,11 +271,21 @@
       font-size: clamp(1.55rem, 3vw, 2.15rem);
     }
 
+    .catalog-note {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #e7cd8a;
+      background: rgba(212, 175, 55, 0.07);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 22px;
+    }
+
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 24px;
     }
 
     .chip {
@@ -225,6 +294,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
+      font-family: inherit;
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
@@ -243,6 +313,13 @@
       gap: 20px;
     }
 
+    .grid-loading {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 24px 0;
+    }
+
     .tile-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -259,12 +336,35 @@
     }
 
     .tile-preview {
-      height: 185px;
+      height: 190px;
       position: relative;
+      display: block;
+      overflow: hidden;
+      background: #0d1014;
+    }
+
+    .tile-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .tile-card:hover .tile-preview img {
+      transform: scale(1.04);
+    }
+
+    .tile-badges {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
-      padding: 14px;
+      gap: 8px;
+      pointer-events: none;
     }
 
     .finish-tag {
@@ -285,20 +385,21 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .tile-body {
-      padding: 20px;
+      padding: 18px 20px 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       flex: 1;
     }
 
     .tile-cat {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       color: var(--gold);
       font-weight: 600;
     }
@@ -308,25 +409,50 @@
     }
 
     .tile-body p {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--muted);
       flex: 1;
     }
 
-    .btn-wa {
+    .tile-card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn-try {
+      flex: 1.15;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 100%;
-      margin-top: 6px;
-      padding: 10px 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--gold);
+      color: #111316;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.18s ease;
+    }
+
+    .btn-try:hover {
+      background: var(--gold-hover);
+    }
+
+    .btn-wa {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
       border-radius: 10px;
       background: rgba(37, 211, 102, 0.12);
       border: 1px solid rgba(37, 211, 102, 0.32);
       color: #6ee79b;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-align: center;
+      white-space: nowrap;
       transition: background 0.18s ease;
     }
 
@@ -349,6 +475,15 @@
       gap: 12px;
     }
 
+    .footer-links {
+      display: flex;
+      gap: 16px;
+    }
+
+    .footer-links a:hover {
+      color: var(--gold);
+    }
+
     @media (max-width: 900px) {
       .tile-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -358,6 +493,19 @@
     @media (max-width: 580px) {
       .tile-grid {
         grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .nav {
+        gap: 6px;
+      }
+      .btn-top-studio, .btn-top-ghost {
+        padding: 9px 11px;
+        font-size: 0.74rem;
+      }
+      .brand-main {
+        font-size: 1.05rem;
       }
     }
   </style>
@@ -370,20 +518,26 @@
         <span class="brand-main">MIZAAJ</span>
         <span class="brand-sub">Spaces</span>
       </a>
-      <a href="Studio.html" class="btn-top-studio">3D Studio &rarr;</a>
+      <div class="nav-actions">
+        <a href="visualizer.html" class="btn-top-studio">Try in Room</a>
+        <a href="Studio.html" class="btn-top-ghost">3D Studio &rarr;</a>
+      </div>
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <canvas id="hero-canvas" class="hero-fx-layer"></canvas>
       <div class="container hero-inner">
         <div class="eyebrow">CURATED TILE ARCHITECTURE &bull; MORBI &amp; BHIWANDI</div>
         <h1>Har Surface Ke Liye <span>Complete Tile Range.</span></h1>
         <p>
-          Category aur finish chunein — har application ke liye seedhi jankari.
+          Demo collection — 12 tile looks across marble, wood, stone, terrazzo aur ceramic.
+          Apne room ki photo par tiles try karo, phir seedha WhatsApp par enquiry bhejo.
         </p>
-        <a href="#catalog" class="scroll-cue">Scroll &darr;</a>
+        <div class="hero-actions">
+          <a href="visualizer.html" class="btn-primary">Try Tiles in Your Room &rarr;</a>
+          <a href="#catalog" class="btn-hero-ghost">Browse Catalog</a>
+        </div>
       </div>
     </section>
 
@@ -391,8 +545,8 @@
       <div class="container">
         <div class="section-top">
           <div>
-            <div class="section-label">CATEGORY</div>
-            <h2>Tile Category</h2>
+            <div class="section-label">DEMO CATALOG</div>
+            <h2>Tile Collection</h2>
           </div>
           <div class="filter-bar" id="finishFilters">
             <button class="chip active" data-filter="all">All Finishes</button>
@@ -401,84 +555,12 @@
           </div>
         </div>
 
+        <p class="catalog-note" id="catalogNote">
+          Demo catalog: every tile texture here is procedurally generated for preview only, not a real manufacturer product.
+        </p>
+
         <div class="tile-grid" id="tileGrid">
-          <article class="tile-card" data-finish="Glossy">
-            <div class="tile-preview" style="background: linear-gradient(135deg, #f2ede4 0%, #dcd2c0 55%, #c7b9a1 100%);">
-              <span class="finish-tag">Glossy</span>
-              <span class="size-tag">600×1200 mm</span>
-            </div>
-            <div class="tile-body">
-              <div class="tile-cat">GVT / PGVT · Living &amp; Lobby</div>
-              <h3>Statuario Royal Vein</h3>
-              <p>High-gloss Italian marble veining for spacious living rooms and grand entrances.</p>
-              <a href="https://wa.me/?text=Hi%20MIZAAJ%20SPACES%2C%20I%20want%20details%20for%20Statuario%20Royal%20Vein%20(600x1200%20Glossy)" target="_blank" rel="noopener" class="btn-wa">Enquiry on WhatsApp</a>
-            </div>
-          </article>
-
-          <article class="tile-card" data-finish="Matte">
-            <div class="tile-preview" style="background: linear-gradient(135deg, #9c7453 0%, #785438 60%, #583c26 100%);">
-              <span class="finish-tag">Matte</span>
-              <span class="size-tag">200×1200 mm</span>
-            </div>
-            <div class="tile-body">
-              <div class="tile-cat">Wooden Planks · Bedroom &amp; Balcony</div>
-              <h3>Burma Teak Plank</h3>
-              <p>Natural wood-grain matte surface with warm timber depth and anti-skid comfort.</p>
-              <a href="https://wa.me/?text=Hi%20MIZAAJ%20SPACES%2C%20I%20want%20details%20for%20Burma%20Teak%20Plank%20(200x1200%20Matte)" target="_blank" rel="noopener" class="btn-wa">Enquiry on WhatsApp</a>
-            </div>
-          </article>
-
-          <article class="tile-card" data-finish="Glossy">
-            <div class="tile-preview" style="background: linear-gradient(135deg, #d7cec0 0%, #b8ab97 60%, #998a74 100%);">
-              <span class="finish-tag">Glossy</span>
-              <span class="size-tag">800×1600 mm</span>
-            </div>
-            <div class="tile-body">
-              <div class="tile-cat">Large Slab · Hall &amp; Commercial</div>
-              <h3>Crema Marfil Classic</h3>
-              <p>Seamless large-format warm beige slab with minimal grout lines and mirror polish.</p>
-              <a href="https://wa.me/?text=Hi%20MIZAAJ%20SPACES%2C%20I%20want%20details%20for%20Crema%20Marfil%20Classic%20(800x1600%20Glossy)" target="_blank" rel="noopener" class="btn-wa">Enquiry on WhatsApp</a>
-            </div>
-          </article>
-
-          <article class="tile-card" data-finish="Matte">
-            <div class="tile-preview" style="background: linear-gradient(135deg, #687078 0%, #4b5259 60%, #343a40 100%);">
-              <span class="finish-tag">Matte</span>
-              <span class="size-tag">600×600 mm</span>
-            </div>
-            <div class="tile-body">
-              <div class="tile-cat">Full Body / Rustic · Bathroom &amp; Terrace</div>
-              <h3>Pietra Basalt Grey</h3>
-              <p>Heavy-duty matte stone texture engineered for wet areas, terraces, and parking.</p>
-              <a href="https://wa.me/?text=Hi%20MIZAAJ%20SPACES%2C%20I%20want%20details%20for%20Pietra%20Basalt%20Grey%20(600x600%20Matte)" target="_blank" rel="noopener" class="btn-wa">Enquiry on WhatsApp</a>
-            </div>
-          </article>
-
-          <article class="tile-card" data-finish="Glossy">
-            <div class="tile-preview" style="background: linear-gradient(135deg, #e8edf0 0%, #c6d0d8 60%, #9aa8b4 100%);">
-              <span class="finish-tag">Glossy</span>
-              <span class="size-tag">300×600 mm</span>
-            </div>
-            <div class="tile-body">
-              <div class="tile-cat">Ceramic Wall · Kitchen &amp; Bath</div>
-              <h3>Onyx Mist Highlighter</h3>
-              <p>Bright luminous wall tile that reflects light cleanly in kitchens and washrooms.</p>
-              <a href="https://wa.me/?text=Hi%20MIZAAJ%20SPACES%2C%20I%20want%20details%20for%20Onyx%20Mist%20Highlighter%20(300x600%20Glossy)" target="_blank" rel="noopener" class="btn-wa">Enquiry on WhatsApp</a>
-            </div>
-          </article>
-
-          <article class="tile-card" data-finish="Matte">
-            <div class="tile-preview" style="background: linear-gradient(135deg, #c7bfb2 0%, #a69c8d 60%, #847a6b 100%);">
-              <span class="finish-tag">Matte</span>
-              <span class="size-tag">600×1200 mm</span>
-            </div>
-            <div class="tile-body">
-              <div class="tile-cat">Carving / Satin Matte · All Spaces</div>
-              <h3>Travertine Sand Stone</h3>
-              <p>Subtle linear stone texture with a soft anti-glare finish for modern interiors.</p>
-              <a href="https://wa.me/?text=Hi%20MIZAAJ%20SPACES%2C%20I%20want%20details%20for%20Travertine%20Sand%20Stone%20(600x1200%20Matte)" target="_blank" rel="noopener" class="btn-wa">Enquiry on WhatsApp</a>
-            </div>
-          </article>
+          <p class="grid-loading">Loading catalog…</p>
         </div>
       </div>
     </section>
@@ -487,22 +569,76 @@
   <footer>
     <div class="container footer-inner">
       <span>&copy; 2026 MIZAAJ SPACES &bull; Morbi &amp; Bhiwandi</span>
+      <div class="footer-links">
+        <a href="visualizer.html">Try in Room</a>
+        <a href="Studio.html">3D Studio</a>
+      </div>
     </div>
   </footer>
 
   <script>
+    const grid = document.getElementById('tileGrid');
     const chips = document.querySelectorAll('#finishFilters .chip');
-    const cards = document.querySelectorAll('#tileGrid .tile-card');
+    let activeFilter = 'all';
+
+    function applyFilter() {
+      grid.querySelectorAll('.tile-card').forEach((card) => {
+        card.style.display = (activeFilter === 'all' || card.dataset.finish === activeFilter) ? 'flex' : 'none';
+      });
+    }
+
     chips.forEach((chip) => {
       chip.addEventListener('click', () => {
         chips.forEach((c) => c.classList.remove('active'));
         chip.classList.add('active');
-        const filter = chip.dataset.filter;
-        cards.forEach((card) => {
-          card.style.display = (filter === 'all' || card.dataset.finish === filter) ? 'flex' : 'none';
-        });
+        activeFilter = chip.dataset.filter;
+        applyFilter();
       });
     });
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    async function initCatalog() {
+      try {
+        const res = await fetch('catalog.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const note = document.getElementById('catalogNote');
+        if (data.disclaimer) note.textContent = data.disclaimer;
+        grid.innerHTML = data.tiles.map((tile) => {
+          const surfaces = tile.surfaces.length > 1 ? 'both' : tile.surfaces[0];
+          const surfaceLabel = tile.surfaces.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(' & ');
+          const size = tile.sizes[0].label.replace(' mm', '');
+          const waText = `Hi MIZAAJ SPACES, I want details for ${tile.name} (${tile.code}, ${tile.sizes[0].label})`;
+          const tryHref = `visualizer.html?tile=${encodeURIComponent(tile.id)}&surface=${surfaces}`;
+          return `<article class="tile-card" data-finish="${esc(tile.finish)}">
+            <div class="tile-preview">
+              <img src="${esc(tile.image)}" alt="${esc(tile.name)} demo tile texture" loading="lazy" />
+              <div class="tile-badges">
+                <span class="finish-tag">${esc(tile.finish)}</span>
+                <span class="size-tag">${esc(size)}</span>
+              </div>
+            </div>
+            <div class="tile-body">
+              <div class="tile-cat">${esc(tile.code)} &middot; ${esc(tile.collection)} &middot; ${esc(surfaceLabel)}</div>
+              <h3>${esc(tile.name)}</h3>
+              <p>${esc(tile.description)}</p>
+              <div class="tile-card-actions">
+                <a class="btn-try" href="${tryHref}">Try in Room</a>
+                <a class="btn-wa" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener" aria-label="Enquire about ${esc(tile.name)} on WhatsApp">WhatsApp</a>
+              </div>
+            </div>
+          </article>`;
+        }).join('');
+        applyFilter();
+      } catch (err) {
+        grid.innerHTML = '<p class="grid-loading">Catalog load nahi hua. Page refresh karke try karo.</p>';
+      }
+    }
+
+    initCatalog();
   </script>
   <script src="hero-fx.js"></script>
 </body>
