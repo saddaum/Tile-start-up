@@ -40,22 +40,21 @@ export function hexToRgb(hex) {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
-// Build wall/floor seed masks from Transformers.js semantic-segmentation output.
-// Any other ADE20K class (furniture, curtain, door, window, ceiling, decor...) is
-// an occluder and never becomes wall or floor seed.
+// Build wall/floor seed masks and an explicit occluder mask from Transformers.js
+// semantic-segmentation output. Every non-wall/floor ADE20K class (curtain, AC,
+// door, ceiling, furniture, decor...) is cut out rather than merely ignored.
 export function seedsFromSegmentOutputs(outputs) {
   const first = outputs && outputs[0];
   if (!first || !first.mask) return null;
   const W = first.mask.width, H = first.mask.height;
-  const wall = new Uint8Array(W * H), floor = new Uint8Array(W * H);
+  const wall = new Uint8Array(W * H), floor = new Uint8Array(W * H), exclude = new Uint8Array(W * H);
   for (const o of outputs || []) {
     const label = String(o.label ?? '').trim().toLowerCase();
-    const target = label === 'wall' ? wall : label === 'floor' ? floor : null;
-    if (!target) continue;
+    const target = label === 'wall' ? wall : label === 'floor' ? floor : exclude;
     const d = o.mask.data;
     for (let i = 0; i < d.length; i++) if (d[i] > 127) target[i] = 255;
   }
-  return { wallSeed: wall, floorSeed: floor, seedW: W, seedH: H };
+  return { wallSeed: wall, floorSeed: floor, excludeSeed: exclude, seedW: W, seedH: H };
 }
 
 const SRGB_TO_LINEAR = new Float32Array(256);
@@ -202,10 +201,11 @@ export function labelComponents(bin, W, H, target = 1) {
 }
 
 // Remove small fragments and fill tiny interior holes in a binary mask.
+// Pass holeArea: 0 to keep interior cutouts (AC, curtains, covers) intact.
 export function cleanupMask(bin, W, H, opts = {}) {
   const N = W * H;
   const minArea = Math.max(48, Math.round((opts.minArea ?? 0.0012) * N));
-  const holeArea = Math.max(24, Math.round((opts.holeArea ?? 0.0005) * N));
+  const holeArea = opts.holeArea === 0 ? 0 : Math.max(24, Math.round((opts.holeArea ?? 0.0005) * N));
   const out = new Uint8Array(bin);
   const fg = labelComponents(bin, W, H, 1);
   const keep = new Uint8Array(fg.comps.length);
@@ -225,12 +225,15 @@ export function cleanupMask(bin, W, H, opts = {}) {
 }
 
 // Coarse 512px semantic seed -> edge-snapped binary mask at photo resolution.
-export function refineSurfaceMask({ guide, seed, seedW, seedH, width: W, height: H, radius, eps = 0.0006, minArea, holeArea }) {
+// excludeSeed marks occluder classes; they are never filled back in.
+export function refineSurfaceMask({ guide, seed, seedW, seedH, width: W, height: H, radius, eps = 0.0006, minArea, holeArea = 0, excludeSeed = null }) {
   const r = radius ?? Math.max(3, Math.round(Math.max(W, H) / 160));
   const seedUp = upsampleMask(seed, seedW, seedH, W, H);
+  const exclUp = excludeSeed ? upsampleMask(excludeSeed, seedW, seedH, W, H) : null;
+  if (exclUp) for (let i = 0; i < seedUp.length; i++) if (exclUp[i]) seedUp[i] = 0;
   const soft = guidedFilter(guide, seedUp, W, H, r, eps);
   const bin = new Uint8Array(W * H);
-  for (let i = 0; i < W * H; i++) bin[i] = soft[i] >= 0.5 ? 1 : 0;
+  for (let i = 0; i < W * H; i++) bin[i] = soft[i] >= 0.5 && !(exclUp && exclUp[i]) ? 1 : 0;
   return cleanupMask(bin, W, H, { minArea, holeArea });
 }
 
@@ -377,7 +380,9 @@ export function fitPlanes({ mask, maskW, maskH, depth, depthW, depthH, width, he
   // changes predicted depth a lot at the edges even when |d| looks similar.
   planes.sort((a, b) => b.frac - a.frac);
   const merged = [];
-  const COS_MERGE = Math.cos((3.5 * Math.PI) / 180);
+  // Merge near-parallel candidates on walls so depth noise does not split one
+  // flat wall into two; real room corners are typically >15 degrees apart.
+  const COS_MERGE = Math.cos(((surface === 'wall' ? 10 : 3.5) * Math.PI) / 180);
   for (const p of planes) {
     let matched = false;
     for (const m of merged) {
@@ -398,7 +403,7 @@ export function fitPlanes({ mask, maskW, maskH, depth, depthW, depthH, width, he
   }
   if (surface === 'wall') {
     const f = merged.filter((p) => Math.abs(p.n[1]) < 0.38);
-    return (f.length ? f : merged.slice(0, 1)).slice(0, 3);
+    return (f.length ? f : merged.slice(0, 1)).slice(0, 2);
   }
   const f = merged.filter((p) => p.n[1] > 0.55);
   return f.length ? f.slice(0, 1) : merged.slice(0, 1);
@@ -599,7 +604,7 @@ function makeSurface({ kind, plane, basis, autoH, alpha, width: W }) {
   };
 }
 
-function depthGateAlpha({ bin, planes, depth, depthW, depthH, width: W, height: H, fFactor, surface, guide, rMask, eps }) {
+function depthGateAlpha({ bin, planes, depth, depthW, depthH, width: W, height: H, fFactor, surface, guide, rMask, eps, exclude = null }) {
   // Returns [{ plane, alpha }] for one surface kind.
   const N = W * H;
   const fpx = fFactor * Math.max(W, H);
@@ -634,7 +639,7 @@ function depthGateAlpha({ bin, planes, depth, depthW, depthH, width: W, height: 
     const comps = cleanupMask(clean, W, H, { minArea: 0.001, holeArea: 0 });
     const soft = guidedFilter(guide, Float32Array.from(comps), W, H, rMask, eps);
     const alpha = new Float32Array(N);
-    for (let i = 0; i < N; i++) alpha[i] = clamp(soft[i], 0, 1);
+    for (let i = 0; i < N; i++) alpha[i] = soft[i] >= 0.5 && !(exclude && exclude[i]) ? 1 : 0;
     return [{ plane: 0, alpha }];
   }
 
@@ -741,6 +746,19 @@ function depthGateAlpha({ bin, planes, depth, depthW, depthH, width: W, height: 
       }
       i = j;
     }
+    // Collapse a weak second wall back into the dominant plane: depth noise
+    // often creates a plausible-looking split on a single flat wall.
+    if (surface === 'wall' && K > 1) {
+      const counts = new Int32Array(K);
+      for (let s = 0; s < strips; s++) if (stripLabel[s] >= 0) counts[stripLabel[s]]++;
+      let dominant = 0;
+      for (let k = 1; k < K; k++) if (counts[k] > counts[dominant]) dominant = k;
+      for (let k = 0; k < K; k++) {
+        if (k !== dominant && counts[k] < Math.max(4, Math.round(strips * 0.18))) {
+          for (let s = 0; s < strips; s++) if (stripLabel[s] === k) stripLabel[s] = dominant;
+        }
+      }
+    }
   }
 
 
@@ -772,8 +790,8 @@ function depthGateAlpha({ bin, planes, depth, depthW, depthH, width: W, height: 
     // Split into compact components per plane, drop fragments, snap edges.
     const soft = guidedFilter(guide, binK, W, H, rMask, eps);
     const binClean = new Uint8Array(N);
-    for (let i = 0; i < N; i++) binClean[i] = soft[i] >= 0.45 ? 1 : 0;
-    const clean = cleanupMask(binClean, W, H, { minArea: 0.0012, holeArea: 0.0004 });
+    for (let i = 0; i < N; i++) binClean[i] = soft[i] >= 0.5 && !(exclude && exclude[i]) ? 1 : 0;
+    const clean = cleanupMask(binClean, W, H, { minArea: 0.0012, holeArea: 0 });
     const comps = labelComponents(clean, W, H, 1);
     const keep = new Uint8Array(comps.comps.length);
     let kept = 0;
@@ -787,8 +805,8 @@ function depthGateAlpha({ bin, planes, depth, depthW, depthH, width: W, height: 
     const alpha = new Float32Array(N);
     let areaCount = 0;
     for (let i = 0; i < N; i++) {
-      alpha[i] = clamp(finalSoft[i], 0, 1);
-      if (binKeep[i]) areaCount++;
+      alpha[i] = finalSoft[i] >= 0.5 && !(exclude && exclude[i]) ? 1 : 0;
+      if (alpha[i]) areaCount++;
     }
     if (areaCount > 0) out.push({ plane: k, alpha });
   }
@@ -796,7 +814,7 @@ function depthGateAlpha({ bin, planes, depth, depthW, depthH, width: W, height: 
 }
 
 export function buildAutoSurfaces({
-  baseData, width: W, height: H, floorSeed, wallSeed, seedW, seedH,
+  baseData, width: W, height: H, floorSeed, wallSeed, excludeSeed, seedW, seedH,
   depth, depthW, depthH, fFactor = F_FACTOR
 }) {
   const N = W * H;
@@ -804,14 +822,15 @@ export function buildAutoSurfaces({
   const lighting = computeLighting(baseData, W, H, guide);
   const rMask = Math.max(3, Math.round(Math.max(W, H) / 160));
   const epsMask = 0.0006;
-  const MAX_WALLS = 3;
+  const MAX_WALLS = 2;
+  const exclude = excludeSeed ? upsampleMask(excludeSeed, seedW, seedH, W, H) : null;
 
   const depthArgs = {
-    depth, depthW, depthH, width: W, height: H, fFactor
+    depth, depthW, depthH, width: W, height: H, fFactor, exclude
   };
 
   // --- Walls ---
-  const wallBin = wallSeed ? refineSurfaceMask({ guide, seed: wallSeed, seedW, seedH, width: W, height: H, radius: rMask, eps: epsMask }) : null;
+  const wallBin = wallSeed ? refineSurfaceMask({ guide, seed: wallSeed, excludeSeed, seedW, seedH, width: W, height: H, radius: rMask, eps: epsMask }) : null;
   let wallPieces = [];
   let walls = [];
   if (wallBin) {
@@ -830,7 +849,7 @@ export function buildAutoSurfaces({
 
   // --- Floor ---
   let floor = null;
-  const floorBin = floorSeed ? refineSurfaceMask({ guide, seed: floorSeed, seedW, seedH, width: W, height: H, radius: rMask, eps: epsMask }) : null;
+  const floorBin = floorSeed ? refineSurfaceMask({ guide, seed: floorSeed, excludeSeed, seedW, seedH, width: W, height: H, radius: rMask, eps: epsMask }) : null;
   if (floorBin) {
     const planes = fitPlanes({ mask: floorBin, maskW: W, maskH: H, ...depthArgs, surface: 'floor' }).slice(0, 1);
     if (planes.length) {

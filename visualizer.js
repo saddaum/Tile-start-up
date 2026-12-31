@@ -266,6 +266,7 @@ async function detectRoom(photo, source, gen) {
   const seeds = seedsFromSegmentOutputs(segOut) || {
     wallSeed: new Uint8Array(SEG_SIZE * SEG_SIZE),
     floorSeed: new Uint8Array(SEG_SIZE * SEG_SIZE),
+    excludeSeed: null,
     seedW: SEG_SIZE, seedH: SEG_SIZE
   };
 
@@ -316,7 +317,7 @@ function buildScene(photo, det, gen) {
   setStatus('Mapping tiles in perspective…');
   const built = buildAutoSurfaces({
     baseData: photo.baseData, width: photo.W, height: photo.H,
-    wallSeed: det.wallSeed, floorSeed: det.floorSeed, seedW: det.seedW, seedH: det.seedH,
+    wallSeed: det.wallSeed, floorSeed: det.floorSeed, excludeSeed: det.excludeSeed, seedW: det.seedW, seedH: det.seedH,
     depth: det.depth, depthW: det.depthW, depthH: det.depthH
   });
   if (gen !== generation) return false;
@@ -653,7 +654,7 @@ function stampCircle(entry, cx, cy, r, add) {
       const dx = x + 0.5 - cx;
       const d = Math.hypot(dx, dy);
       if (d >= r + 0.5) continue;
-      const cov = d <= r - 0.5 ? 1 : Math.max(0, Math.min(1, r + 0.5 - d));
+      const cov = d <= r ? 1 : 0;
       const i = y * W + x;
       if (add) {
         if (cov > alpha[i]) alpha[i] = cov;

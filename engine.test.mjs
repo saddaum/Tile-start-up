@@ -42,12 +42,34 @@ test('seedsFromSegmentOutputs only uses wall and floor classes', () => {
   const out = seedsFromSegmentOutputs([
     { label: 'wall', mask: { width: 2, height: 2, data: new Uint8ClampedArray([255, 0, 255, 0]) } },
     { label: 'floor', mask: { width: 2, height: 2, data: new Uint8ClampedArray([0, 255, 0, 255]) } },
-    { label: 'painting', mask: { width: 2, height: 2, data: new Uint8ClampedArray([255, 255, 255, 255]) } }
+    { label: 'painting', mask: { width: 2, height: 2, data: new Uint8ClampedArray([255, 255, 255, 255]) } },
+    { label: 'curtain', mask: { width: 2, height: 2, data: new Uint8ClampedArray([255, 0, 255, 0]) } }
   ]);
   assert.deepEqual(Array.from(out.wallSeed), [255, 0, 255, 0]);
   assert.deepEqual(Array.from(out.floorSeed), [0, 255, 0, 255]);
+  assert.deepEqual(Array.from(out.excludeSeed), [255, 255, 255, 255]);
   assert.equal(out.seedW, 2);
   assert.equal(out.seedH, 2);
+});
+
+test('occluder seeds cut sharp holes and alpha is binary', () => {
+  const W = 240, H = 180, sw = 60, sh = 45;
+  const wallSeed = new Uint8Array(sw * sh).fill(255);
+  const excludeSeed = new Uint8Array(sw * sh);
+  for (let y = 20; y < 25; y++) for (let x = 26; x < 34; x++) excludeSeed[y * sw + x] = 255;
+  const depth = new Float32Array(24 * 18).fill(3);
+  const baseData = flatImage(W, H, [180, 170, 160]);
+  const built = buildAutoSurfaces({
+    baseData, width: W, height: H, wallSeed, excludeSeed, seedW: sw, seedH: sh,
+    depth, depthW: 24, depthH: 18
+  });
+  assert.equal(built.walls.length, 1);
+  const alpha = built.walls[0].alpha;
+  let soft = 0;
+  for (let i = 0; i < alpha.length; i++) if (alpha[i] !== 0 && alpha[i] !== 1) soft++;
+  assert.equal(soft, 0, 'alpha must be crisp 0/1');
+  assert.equal(alpha[22 * (W / sw) * W + 30 * (W / sw)], 0, 'occluder cutout stays empty');
+  assert.equal(alpha[10 * W + 30], 1, 'bare wall fully covered');
 });
 
 test('guided filter preserves a luminance edge', () => {
